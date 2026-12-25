@@ -1,0 +1,64 @@
+{
+  "name": "kalen-desktop",
+  "version": "1.0.0",
+  "author": "eddydktslorp",
+  "private": true,
+  "description": "Kalen - calendario academico personal",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "app.kalen.calendar",
+    "productName": "Kalen",
+    "electronLanguages": ["es", "es-419", "en-US"],
+    "afterPack": "afterPack.cjs",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!node_modules/.cache/**",
+          "!dist/**",
+          "!*.log"
+        ]
+      },
+      {
+        "from": "../frontend/dist",
+        "to": "frontend-dist"
+      },
+      {
+        "from": "icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "unpackDirName": "KalenPortable"
+    }
+  }
+}

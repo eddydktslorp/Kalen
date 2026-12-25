@@ -1,0 +1,14 @@
+{
+  "name": "Kalen",
+  "short_name": "Kalen",
+  "description": "Calendario académico personal, sin cuentas y sin internet.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#ff3d8b",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

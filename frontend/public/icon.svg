@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- ===================== FONDO ===================== -->
+  <rect width="1024" height="1024" rx="200" fill="#080A12"/>
+
+  <!-- ===================== COLLAGE (acentos discretos) ===================== -->
+  <!-- Checkerboard 2x2 arriba-izquierda -->
+  <g fill="#F5F0DF">
+    <rect x="104" y="104" width="34" height="34"/>
+    <rect x="172" y="104" width="34" height="34"/>
+    <rect x="138" y="138" width="34" height="34"/>
+    <rect x="104" y="172" width="34" height="34"/>
+    <rect x="172" y="172" width="34" height="34"/>
+  </g>
+  <!-- 3 rayas rosas arriba-derecha -->
+  <g fill="#F50065">
+    <polygon points="806,104 834,104 800,156 772,156"/>
+    <polygon points="846,104 874,104 840,156 812,156"/>
+    <polygon points="886,104 914,104 880,156 852,156"/>
+  </g>
+  <!-- 3 rayas crema abajo-izquierda -->
+  <g fill="#F5F0DF">
+    <polygon points="104,884 132,884 98,936 70,936"/>
+    <polygon points="144,884 172,884 138,936 110,936"/>
+    <polygon points="184,884 212,884 178,936 150,936"/>
+  </g>
+  <!-- Estrella amarilla 4 puntas arriba-derecha -->
+  <polygon points="900,206 910,236 940,246 910,256 900,286 890,256 860,246 890,236" fill="#FFD323"/>
+  <!-- Triángulos laterales -->
+  <polygon points="92,470 140,446 114,510" fill="#F50065"/>
+  <polygon points="932,478 884,454 910,518" fill="#00CBE8"/>
+
+  <!-- ===================== CALENDARIO ===================== -->
+  <!-- Hoja trasera rosa (offset) -->
+  <rect x="242" y="336" width="620" height="572" rx="96" fill="#F50065"/>
+  <!-- Cuerpo frontal crema -->
+  <rect x="202" y="336" width="620" height="572" rx="80" fill="#F5F0DF" stroke="#080A12" stroke-width="14"/>
+  <!-- Cabecera cian (esquinas superiores redondeadas, base recta) -->
+  <path d="M202 296 Q202 232 266 232 L758 232 Q822 232 822 296 L822 336 L202 336 Z"
+        fill="#00CBE8" stroke="#080A12" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Anillas -->
+  <g fill="none" stroke="#080A12" stroke-width="30" stroke-linecap="round">
+    <path d="M338 212 a42 42 0 0 1 84 0"/>
+    <path d="M602 212 a42 42 0 0 1 84 0"/>
+  </g>
+  <g fill="none" stroke="#F5F0DF" stroke-width="12" stroke-linecap="round">
+    <path d="M338 212 a42 42 0 0 1 84 0"/>
+    <path d="M602 212 a42 42 0 0 1 84 0"/>
+  </g>
+
+  <!-- ===================== LETRA K ===================== -->
+  <!-- Rejilla de la K: x=336..700, y=400..848. Asta x=336..472 (ancho 136). Centro y=624. -->
+  <!-- Asta vertical -->
+  <rect x="336" y="400" width="136" height="448" rx="16" fill="#F50065" stroke="#080A12" stroke-width="14"/>
+
+  <!-- Brazo superior: nace del asta en (472,624) y sube a la derecha -->
+  <polygon points="472,624 628,400 744,400 560,660" fill="#F50065" stroke="#080A12" stroke-width="14" stroke-linejoin="miter"/>
+
+  <!-- Brazo inferior: nace del mismo centro (472,624) y baja a la derecha -->
+  <polygon points="472,624 560,588 744,848 628,848" fill="#00CBE8" stroke="#080A12" stroke-width="14" stroke-linejoin="miter"/>
+</svg>

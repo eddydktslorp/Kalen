@@ -1,0 +1,43 @@
+# Dependencias
+node_modules/
+
+# Salidas de compilación
+dist/
+build/
+.gradle/
+.idea/
+*.tsbuildinfo
+
+# Binarios y paquetes locales
+artifacts/
+*.apk
+*.aab
+*.exe
+!desktop/launcher/Kalen.exe
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Configuración local
+.env
+.env.*
+*.local
+local.properties
+
+# Datos de usuario y registros
+KalenData/
+backend/data/
+*.log
+.dsh-drop/
+
+# Archivos generados por Capacitor
+frontend/android/app/src/main/assets/public/
+frontend/android/app/src/main/assets/capacitor.config.json
+frontend/android/app/src/main/assets/capacitor.plugins.json
+frontend/android/app/src/main/res/xml/config.xml
+frontend/android/capacitor-cordova-android-plugins/
+
+# Sistema
+.DS_Store
+Thumbs.db
