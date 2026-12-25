@@ -30,7 +30,6 @@ El resultado queda en `frontend\dist`.
 ```powershell
 cd desktop
 npm install
-node make-icon.mjs
 npm run dist
 ```
 

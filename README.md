@@ -1,5 +1,9 @@
 # Kalen — Documentación del proyecto
 
+<p align="center">
+  <img src="frontend/public/icon.svg" alt="Icono de Kalen" width="112" />
+</p>
+
 Calendario académico personal, local-first, sin cuentas ni internet. Sincroniza entre laptop (servidor) y celular por red local.
 
 ## 1. Objetivos

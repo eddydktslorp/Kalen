@@ -6,8 +6,8 @@
   "description": "Kalen - calendario academico personal",
   "main": "main.cjs",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win"
+    "start": "node make-icon.mjs && electron .",
+    "dist": "node make-icon.mjs && electron-builder --win"
   },
   "devDependencies": {
     "electron": "^31.7.7",
