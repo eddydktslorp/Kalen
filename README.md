@@ -121,3 +121,6 @@ kalen_events, kalen_periods, kalen_schedule_blocks, kalen_schedule_config, kalen
 Funciona: eventos, períodos, horario, temas, frases, PWA, sync LWW con tombstones y outbox persistente, pase de un uso + token, centro de notificaciones con guardar/descartar, política de cambios entrantes, autoinicio y segundo plano en escritorio y Android, roles server/client.
 Corregido en esta revisión: arranque del EXE, datos en carpeta de usuario, bandeja de sistema, autoinicio oculto, servicio Android y receptor de encendido, notificaciones nativas, descartes persistentes, rueda cromática con código hex y paleta guardada, información completa de bloques de horario.
 Pendiente: probar en un dispositivo Android real y confirmar que el fabricante permite el arranque desde `BOOT_COMPLETED`. Mejoras: i18n.
+
+## 13. Licencia
+MIT. Copyright (c) 2026 eddydktslorp. Se permite usar, copiar, modificar y redistribuir el software, incluyendo uso comercial, siempre que se conserve el aviso de copyright y la licencia. El software se entrega sin garantía.

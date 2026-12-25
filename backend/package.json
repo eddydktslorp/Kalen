@@ -2,6 +2,7 @@
   "name": "kalen-backend",
   "version": "1.0.0",
   "author": "eddydktslorp",
+  "license": "MIT",
   "type": "module",
   "main": "server.js",
   "hakobu": {

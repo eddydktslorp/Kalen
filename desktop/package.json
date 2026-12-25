@@ -2,6 +2,7 @@
   "name": "kalen-desktop",
   "version": "1.0.0",
   "author": "eddydktslorp",
+  "license": "MIT",
   "private": true,
   "description": "Kalen - calendario academico personal",
   "main": "main.cjs",
