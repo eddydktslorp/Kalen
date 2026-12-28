@@ -123,4 +123,7 @@ Corregido en esta revisión: arranque del EXE, datos en carpeta de usuario, band
 Pendiente: probar en un dispositivo Android real y confirmar que el fabricante permite el arranque desde `BOOT_COMPLETED`. Mejoras: i18n.
 
 ## 13. Licencia
-MIT. Copyright (c) 2026 eddydktslorp. Se permite usar, copiar, modificar y redistribuir el software, incluyendo uso comercial, siempre que se conserve el aviso de copyright y la licencia. El software se entrega sin garantía.
+
+© 2026 **eddydktslorp**. El código original de Kalen se distribuye bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). Puedes usar, copiar, modificar y redistribuir el proyecto sin coste para fines no comerciales, siempre que conserves el aviso de autoría (`Required Notice`) y la licencia. El uso comercial no está permitido. Es una licencia de código disponible, no una licencia de código abierto aprobada por la OSI.
+
+Las dependencias y recursos de terceros conservan sus propias licencias.
