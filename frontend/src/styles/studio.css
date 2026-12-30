@@ -1,0 +1,37 @@
+/*
+ * Diseño Studio: tokens compartidos de la familia Kalen/Astronium.
+ * La interfaz conserva las paletas propias y consume la escala Studio
+ * para tipografía, radios y espaciado.
+ */
+:root {
+  --studio-forest: #173f37;
+  --studio-primary: #1d6555;
+  --studio-primary-strong: #154d42;
+  --studio-cream: #f5efe4;
+  --studio-paper: #fffcf6;
+  --studio-ink: #18312b;
+  --studio-ink-soft: #4d6259;
+  --studio-gold: #e1b65d;
+  --studio-accent: #d77550;
+  --studio-radius-sm: 14px;
+  --studio-radius-md: 20px;
+  --studio-radius-lg: 28px;
+  --studio-font-display: "Fraunces", Georgia, serif;
+  --studio-font-ui: "Manrope", system-ui, sans-serif;
+  --studio-space-1: 4px;
+  --studio-space-2: 8px;
+  --studio-space-3: 14px;
+  --studio-space-4: 22px;
+}
+
+[data-studio="kalen"] {
+  font-family: var(--studio-font-ui);
+}
+
+.studio-ui {
+  border-radius: var(--studio-radius-md);
+}
+
+.studio-ui--hero {
+  border-radius: var(--studio-radius-lg);
+}
