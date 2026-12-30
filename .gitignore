@@ -30,6 +30,8 @@ KalenData/
 backend/data/
 *.log
 .dsh-drop/
+.tmp/
+target/
 
 # Archivos generados por Capacitor
 frontend/android/app/src/main/assets/public/
