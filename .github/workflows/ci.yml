@@ -1,0 +1,39 @@
+name: Verificación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web-and-android-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - name: Probar y construir el frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Probar el backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+
+  rust-launcher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar el lanzador nativo
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo test --release --manifest-path desktop/native/Cargo.toml
