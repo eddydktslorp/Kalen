@@ -1,129 +1,152 @@
-# Kalen — Documentación del proyecto
+# Kalen
 
-<p align="center">
-  <img src="frontend/public/icon.svg" alt="Icono de Kalen" width="112" />
-</p>
+Calendario académico personal y local-first para Windows y Android. Organiza eventos, períodos y horario; sincroniza la laptop con el celular por la red local y guarda todo en tus dispositivos, sin cuentas ni servicios externos.
 
-Calendario académico personal, local-first, sin cuentas ni internet. Sincroniza entre laptop (servidor) y celular por red local.
+Hecho por [eddydktslorp](https://github.com/eddydktslorp). La interfaz usa el sistema de diseño Studio con tokens propios en `frontend/src/styles/studio.css`.
 
-## 1. Objetivos
-- Local-first: datos en el dispositivo (localStorage + JSON del backend).
-- Multiplataforma: web, escritorio (Electron/Windows) y Android (Capacitor/APK).
-- Sync por red local: laptop = servidor Fastify; celular se conecta y sincroniza.
-- Seguridad: emparejamiento por PIN de 6 dígitos + token.
-- Tres dominios: eventos, períodos (cuentas regresivas) y horario (bloques de asignaturas).
-- Estética fanzine/maximalista con temas personalizables.
+## Descargar · versión 1.1.0
 
-## 2. Estructura
-~~~
+Descargas en [GitHub Releases](https://github.com/eddydktslorp/Kalen/releases/latest):
+
+| Plataforma | Archivo | Uso |
+|---|---|---|
+| Windows x64 | `Kalen-1.1.0-windows-x64-setup.exe` | Instalador. Recomendado para recibir actualizaciones desde la app. |
+| Windows x64 | `Kalen-1.1.0-windows-x64-portable.exe` | Un solo archivo, sin instalación. |
+| Android 8+ | `kalen-1.1.0-android-debug.apk` | App Android. Es una compilación de depuración fuera de Play Store. |
+
+El instalador y el APK no están firmados por una autoridad comercial; Windows SmartScreen o Android pueden pedir confirmación. En Android, activa «Instalar apps desconocidas» solo para el archivo elegido. Los datos de escritorio viven en la carpeta `KalenData` junto al ejecutable.
+
+## Capturas
+
+![Inicio con períodos y eventos en Kalen](screenshots/01-inicio.png)
+
+![Horario semanal con tutor, teoría, práctica y nota en cada bloque](screenshots/02-horario.png)
+
+![Ajustes con la búsqueda de actualizaciones integrada](screenshots/03-ajustes-actualizacion.png)
+
+![Sección de apoyo con Ko-fi, QR de Yape y botón Abrir en Yape](screenshots/04-apoyo-y-autoria.png)
+
+## Qué incluye
+
+- **Eventos, períodos y horario**: altas, ediciones, borrados, cuentas regresivas y bloques semanales con tutor, teoría, práctica, nota y hora.
+- **Tema y color**: modo claro u oscuro, paletas curadas, rueda cromática con brillo, código hexadecimal editable y colores personalizados que permanecen guardados.
+- **Sincronización LWW por LAN**: laptop como servidor y celular como cliente; pase de un uso, token persistente, tombstones y cola de cambios locales.
+- **Control de cambios entrantes**: guardar automáticamente, preguntar por notificaciones o desactivar la entrada sin dejar de enviar tus cambios. Desde Notificaciones puedes guardar o descartar cada solicitud; los descartes no reaparecen.
+- **Notificaciones del sistema**: avisos de cambios cuando Kalen no está visible, con permiso nativo en Android y notificaciones de escritorio en Windows.
+- **Segundo plano**: inicio automático opcional en la PC o el celular. En escritorio la app queda en la bandeja al cerrar; en Android usa un servicio en primer plano y un receptor de arranque.
+- **Apoyo y autoría**: enlaces a Ko-fi y QR de Yape en Ajustes; enlace al perfil de GitHub del autor.
+- **Actualizador de escritorio**: consulta GitHub Releases, descarga la actualización y pide reiniciar para instalarla.
+
+## Requisitos
+
+- Windows 10 u 11 x64 para el escritorio.
+- Android 8.0 o superior para el celular.
+- Ambos en la misma red local para sincronizar.
+- Node 22 o 24, Rust y Android Studio solo son necesarios para compilar.
+
+## Uso rápido
+
+1. Abre Kalen en la laptop y ve a **Sync**. Allí aparece un pase de seis dígitos.
+2. Abre Sync en el celular con la misma Wi-Fi; Kalen busca la laptop automáticamente.
+3. Escribe el pase y pulsa **Entrar**. El pase cambia tras usarse; el celular conserva su acceso.
+4. En **Ajustes > Cambios y notificaciones** elige **Guardar automáticamente**, **Preguntar** o **Desactivado**.
+5. En **Ajustes > Sistema** activa **Iniciar al encender la PC/celular** si quieres que siga disponible en segundo plano.
+
+La sincronización solo funciona mientras la laptop tiene Kalen abierto y ambos equipos comparten red. No hay nube ni servidor público.
+
+## Actualizaciones
+
+La aplicación de escritorio instalada incluye `electron-updater` y consulta las publicaciones de GitHub desde **Ajustes > Actualizaciones**. Primero avisa de la versión nueva; la descarga solo ocurre cuando pulsas **Descargar e instalar** y el reinicio se hace desde **Reiniciar y actualizar**. Al publicar una versión se suben el instalador, el portable, sus `.blockmap`, `latest.yml` y el APK.
+
+La versión portable y el APK no se reemplazan solos: descarga el archivo nuevo desde Releases. La primera versión con actualizador es 1.1.0.
+
+## Apoyo
+
+Si Kalen te sirve, puedes invitar un Ko-fi en [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp) o apoyar por Yape escaneando el QR de **Ajustes > Apoyo** y pulsando **Abrir en Yape**. En Android, el botón envía el QR a la app de Yape o abre Yape si esa versión no acepta imágenes; si Yape no está instalado, abre su página de descarga. En escritorio abre el sitio oficial de Yape.
+
+![QR de Yape para apoyar a Kalen](frontend/public/support/yape-qr.png)
+
+Kalen no procesa pagos ni muestra números de teléfono para donaciones: Ko-fi y Yape se abren en su propia app o web.
+
+## Compilar
+
+Requisitos: Node 22/24, Rust (`cargo`), y para Android Android Studio con JDK y SDK.
+
+```powershell
+# Frontend
+cd frontend
+npm install
+npm run build
+
+# Lanzador Rust y app de escritorio
+cd ..\desktop
+npm install
+npm run dist
+
+# Android
+cd ..\frontend
+npx cap sync android
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+cd android
+.\gradlew.bat --no-daemon --console=plain assembleDebug
+```
+
+Los resultados quedan en `desktop\dist` (`Kalen-...-setup.exe`, `Kalen-...-portable.exe` y `win-unpacked\Kalen.exe`) y en `frontend\android\app\build\outputs\apk\debug\app-debug.apk`. El detalle está en [BUILD.md](BUILD.md).
+
+### Verificación
+
+```powershell
+cd frontend
+npm test
+npm run build
+
+cd ..\backend
+npm test
+
+cd ..\desktop\native
+cargo test
+cargo build --release
+node ..\build-launcher.mjs
+```
+
+## Estructura
+
+```text
 kalen/
-  backend/   Servidor Fastify (ESM)
-  frontend/  React+Vite+TS+Tailwind (src, public, android, dist)
-  desktop/   Electron (app Windows)
-  README.md
-  BUILD.md
-~~~
+  frontend/   React 18 + TypeScript + Vite + Tailwind + Capacitor Android
+  backend/    Fastify local: API, emparejamiento y archivos estáticos
+  desktop/    Electron + lanzador Rust + electron-builder
+  screenshots/ Capturas reales de la app de escritorio
+  BUILD.md    Guía paso a paso de compilación
+```
 
-## 3. Backend (backend/)
-- server.js: lógica del servidor local.
-- data/: eventos.json, periodos.json, horario.json, pairing.json.
-- FileStore: mutex/cola por archivo (serializa read-modify-write), caché por mtimeMs, escritura atómica (tmp+rename), mutate(fn) devuelve {data,changed}.
-- mergeById: gana updated mayor; empate -> created mayor; empate -> conserva. Acepta lápidas del cliente (`deleted: { id: timestamp }`) con la misma regla LWW: `updated <= ts` no resucita; `updated > ts` resucita y limpia la lápida. Solo escribe si hubo cambio real.
-- Emparejamiento: pase de 6 dígitos + token + `serverId` estable en pairing.json. Tras un emparejamiento correcto el pase rota y el anterior deja de servir. `/api/ping` y `/api/pair` quedan abiertos; `/api/pair/status` solo entrega pase y `ownerToken` a la petición loopback del equipo dueño, mientras un cliente de la LAN solo recibe `paired`. `/api/pair/reset` es exclusivo del dueño. Datos protegidos por X-Kalen-Token cuando paired=true.
-- CORS limitado a orígenes localhost, 127.0.0.1, [::1] y capacitor://localhost. El middleware `requireToken` es async (Fastify 5 exige devolver `reply` para cortar una petición).
+- El lanzador Rust (`desktop/native`) inicia `KalenRuntime.exe --no-sandbox`, conserva el directorio de trabajo y espera a que termine; así el portable no pierde archivos temporales.
+- El backend sirve el frontend compilado, incluidas las imágenes de `/support/`.
+- El almacenamiento local usa `localStorage` en la interfaz y archivos JSON en el servidor; consulta el detalle en el código de `frontend/src/hooks` y `backend/server.js`.
 
-Endpoints:
-- GET /api/ping (abierto): health, serverId, requiresPairing.
-- GET /api/pair/status: estado de emparejamiento; PIN y ownerToken solo para el dueño loopback.
-- POST /api/pair (abierto): {pin} -> {token, serverId}; el pase se renueva al usarlo.
-- POST /api/pair/reset (solo dueño loopback): regenera PIN / desempareja.
-- GET /api/state (protegido): conteos, lastSync, latestUpdated.
-- GET/POST /api/events, DELETE /api/events/:id.
-- GET/POST /api/periods, DELETE /api/periods/:id.
-- GET/POST /api/schedule, DELETE /api/schedule/:id (campo blocks).
-- GET de los tres dominios devuelve ETag; con `If-None-Match` responde 304 sin cuerpo. POST acepta `{ events|periods|blocks, deleted }`, es idempotente y devuelve el snapshot canónico con su ETag.
-Validaciones isValidEvent/Period/Block; MAX_ITEMS_PER_REQUEST=5000.
+## Pruebas
 
-Estático: FRONTEND_DIST detectado (env KALEN_FRONTEND_DIST -> resourcesPath/frontend-dist -> dist/frontend-dist -> ../frontend/dist). Rutas /, /assets/* (safeResolve anti-traversal), /:file, SPA fallback (index.html salvo /api/*).
-Arranque async main() sin top-level await (bundle CJS ok). __dirname ESM/CJS compatible.
+- `frontend`: 11 pruebas de sincronización y color, además de la compilación de producción.
+- `backend`: 5 pruebas de integración de la API y emparejamiento.
+- `desktop/native`: pruebas unitarias del lanzador Rust.
+- La firma de Android y el arranque real desde `BOOT_COMPLETED` no se pueden comprobar sin un dispositivo o emulador; la compilación del APK sí se verifica.
 
-## 4. Frontend (frontend/)
-React 18 + TS + Vite 7 + Tailwind 3 + framer-motion + date-fns + lucide-react.
+## Límites
 
-src/:
-- App.tsx (vistas, modal, props), main.tsx (ErrorBoundary>ThemeProvider>App, registra SW), index.css (tokens CSS), types/index.ts.
-- lib/utils.ts (cn, generateId, fechas, COLOR_MAP, getColor, CATEGORY_META, EMOJI_OPTIONS).
-- lib/mood.ts (frases dinámicas ~200), lib/platform.ts (rol server/client).
-- store/useEvents.ts, usePeriods.ts, useSchedule.ts, ThemeContext.tsx, themes.ts.
-- hooks/useToast.tsx.
-- components/: HomeView, CalendarView, CalendarGrid, ScheduleView (BlockModal, ConfigModal), SyncView, SettingsView, NotificationsView, EventModal, PeriodCard, EventCard, AlertBanners, BottomNav, ThemePicker, AutoStartToggle, ModalOverlay, ColorField, ErrorBoundary, collage.tsx.
-- lib/color.ts + ColorField.tsx: paleta de 7 colores + selector personalizado con rueda cromática, punto de selección, control de brillo, entrada de código hexadecimal y paleta persistente `kalen_custom_colors`.
+- No sirve sin la laptop encendida y con Kalen abierto, ni fuera de la red local; no hay relé, cuenta ni nube.
+- Solo se publican Windows x64 y Android. No hay build para iOS, macOS ni Linux.
+- La base local no está cifrada en reposo; las copias de seguridad son la vía para respaldar los datos.
+- El APK es de depuración y el ejecutable de Windows no tiene firma de autenticidad comercial.
+- El inicio en segundo plano de Android depende de las restricciones de batería del fabricante; en escritorio, cerrar con autoinicio activo oculta la ventana en la bandeja.
+- Las notificaciones requieren permiso del sistema; sin permiso la app sigue funcionando, pero no muestra avisos.
+- El actualizador de escritorio cubre la versión instalada. El portable y el APK se actualizan manualmente.
+- Los datos no se comparten con terceros; las únicas salidas son los enlaces de apoyo que tú abras y la consulta de actualizaciones a GitHub.
 
-Detalles:
-- ScheduleView: grilla semanal hora×día; days=[1..5]+sáb(6)+dom(0 al final); ROW_H 48 móvil/58 desktop. En móvil las columnas tienen ancho mínimo de 64 px dentro de un contenedor con desplazamiento horizontal; la columna de horas queda fija. Los bloques muestran asignatura, hora, docente, teoría, práctica y nota según el alto disponible, con fondo de alto contraste y texto de 12 px mínimo.
-- SyncView: estado + Sincronizar ahora, búsqueda automática de la laptop, pase de 6 dígitos, revisión de cambios pendientes de los tres dominios y acceso al centro de notificaciones. La dirección técnica queda oculta en "Conectar manualmente".
-- SettingsView: elige cómo aceptar cambios entrantes, abre el centro de notificaciones, activa notificaciones del sistema y el inicio automático con segundo plano.
-- Modales: se renderizan en un portal por encima de la navegación (z-index 60), limitan su alto entre las áreas seguras superior e inferior y bloquean el scroll de fondo. El scrollbar móvil está oculto para no restar ancho.
+## Licencia
 
-Stores:
-- hooks/useSyncedCollection.ts: motor único para eventos, períodos y bloques. Persiste datos, outbox y descartes; fusiona LWW+tombstones; encola altas/ediciones/borrados; POST idempotente; GET condicional por ETag; reintenta cada 5 s. En `manual` guarda cambios entrantes como solicitudes pendientes con notificación; en `auto` los aplica; en `paused` desactiva los entrantes pero sigue enviando los locales. `applyPending` guarda un subconjunto y `dismissPending` descarta versiones concretas sin resucitarlas en cada sondeo.
-- hooks/useSyncSettings.ts: configuración compartida (URL, modo, token), descubrimiento, prueba de conexión real /api/state, emparejamiento y estado agregado de los tres dominios. En escritorio obtiene la URL y el token del backend local; en web servida por Kalen detecta el mismo origen.
-- useEvents / usePeriods / useSchedule: CRUD tipado sobre el motor común. Eventos conserva pendingEvents/pendingDeleted; los tres dominios exponen pending, applyPending, dismissPending, syncNow y callbacks de aplicación. usePeriods mantiene computeEndDate, getPeriodProgress, getCountdownText y getPeriodBreakdown; useSchedule mantiene blocks+config local.
-- useSyncSettings: recuerda `kalen_server_id`; si se pierde la conexión en Android vuelve a descubrir la red, y al encontrar el mismo servidor actualiza su URL conservando el token. El estado "conectado" depende de los tres dominios, no de una prueba vieja.
-- ThemeContext: ThemeMode dark/light; THEMES (kalen, pastel, mono, reef, teal, sandbanks, ocean, neon, orange, acid, hydrangea); tokens CSS inline en <html>; persiste kalen_theme_id/kalen_theme_mode.
+Distribuido bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). El copyright y el aviso requerido pertenecen a eddydktslorp. Se permite usar, copiar, modificar y redistribuir para fines no comerciales conservando la licencia y la atribución; el uso comercial no está permitido. No es una licencia de código abierto aprobada por la OSI.
 
-## 5. Desktop (desktop/) — Electron
-- main.cjs: arranca el backend, registra errores en `KalenData\kalen-error.log`, usa una sola instancia, icono de bandeja y mantiene el servidor activo al ocultar la ventana. El inicio automático usa `--hidden`; al cerrar con autoinicio activo, la app queda en la bandeja. Los datos se guardan en `KalenData` junto al ejecutable (o en `PORTABLE_EXECUTABLE_DIR` para la versión portable).
-- `launcher/Kalen.exe` + `afterPack.cjs`: lanzador nativo mínimo que inicia `KalenRuntime.exe --no-sandbox`, limpia `ELECTRON_RUN_AS_NODE` y espera a que la app termine. Así el paquete portable no borra sus archivos temporales mientras Electron aún está iniciando. Electron-builder renombra el binario original y coloca este lanzador como `Kalen.exe` y como alias de compatibilidad `KalenCore.exe`.
-- preload.cjs: window.kalenDesktop (isDesktop, platform, getAutoStart, setAutoStart, getServerInfo, notify).
-- package.json: appId app.kalen.calendar, extraResources (backend->resources/backend, frontend/dist->resources/frontend-dist), win nsis+portable.
-- Build: cd frontend && npm run build; cd desktop && npm run dist.
-
-## 6. Mobile (frontend/android/) — Capacitor
-- capacitor.config.ts: appId app.kalen.calendar, webDir dist, allowMixedContent, androidScheme https.
-- SystemBars `insetsHandling: 'css'`: inyecta `--safe-area-inset-*` incluso en WebView antiguo; el CSS usa esas variables para header, contenido, modales y navegación. `ThemeContext` ajusta el color de los iconos de la barra de estado.
-- MainActivity expone `kalenNative`: IPv4 local, autoinicio, permiso de notificaciones y notificaciones nativas.
-- `BootReceiver` arranca Kalen tras el encendido cuando el usuario activó la opción; `KalenAutoStartService` mantiene un servicio en primer plano con notificación persistente. Requiere `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE_SPECIAL_USE` y `POST_NOTIFICATIONS`.
-- network_security_config con cleartextTrafficPermitted=true (HTTP local).
-- APK: npm run build; npx cap sync android; (Android Studio Build APK) o cd android && gradlew.bat assembleDebug.
-
-## 7. Flujo de sincronización
-1. La laptop arranca el backend y conserva su `serverId` en pairing.json. Es dueña del servidor: obtiene URL y token por loopback, así que sigue sincronizando aunque el celular se empareje.
-2. El celular abre Sync y Kalen busca la laptop automáticamente en la Wi-Fi actual (`/api/ping` en la subred local, puertos 3000, 3100, 3101 y la URL guardada). Elige la primera encontrada; si hay varias, el usuario toca la suya. La dirección manual queda en un panel avanzado.
-3. La laptop muestra un pase de 6 dígitos. El celular solo escribe ese pase; POST /api/pair devuelve el token y el servidor rota el pase para que el anterior no se reutilice. El token se guarda en el dispositivo y viaja en X-Kalen-Token.
-4. Se guardan servidor, `serverId` y token. Al reabrir la app se retoma la misma sesión. Si el servidor reinicia en la misma dirección, el sondeo se recupera solo en 5 s; si cambia de puerto/IP, el cliente detecta la caída, vuelve a descubrir la red, reconoce el mismo `serverId` y actualiza la URL sin pedir otro pase.
-5. Cada alta, edición o borrado se guarda de inmediato en localStorage y en un outbox persistente por dominio. Los cambios sobreviven al cierre de la app y a la pérdida de red.
-6. Al reconectar se envía `{ ítems, deleted }` con timestamps del cliente. El backend fusiona, responde el snapshot canónico y el cliente limpia solo lo confirmado; una edición nueva hecha durante el envío permanece en cola.
-7. Luego se hace GET condicional con ETag. 304 = no hay cambios y no se descarga nada; 200 = snapshot nuevo. Tras un POST se aprovecha su ETag para el siguiente sondeo.
-8. Configuración de cambios entrantes en Ajustes: Automático aplica y envía cada 5 s; Preguntar envía locales y deja cada cambio remoto como solicitud en Notificaciones (Guardar/Descartar); Desactivado ignora cambios entrantes pero sigue enviando los locales. El contador aparece en la barra inferior.
-9. Los borrados viajan como lápidas con timestamp. Una edición posterior puede resucitar el ítem; una más vieja no. `overlayOutbox` evita que una respuesta atrasada resucite un borrado local.
-10. El estado visible es agregado: conectado/sincronizando/error de autenticación, pendientes por revisar y cambios locales sin enviar.
-
-## 8. Temas
-10 paletas × dark/light. Tokens: --bg-base/surface/surface2/raised, --text-primary/muted/dim/faint, --accent(-light/-dark), --accent-2, --accent-3, --border, --glass, --shadow-hard, --event-*, --noise-opacity, --ink, --paper. Utilidades .font-display/.font-grotesk/.font-mono/.glass/.shadow-hard/.noise-overlay/.marquee-track/.glitch-hover. getColor con fallback.
-
-## 9. Convenciones
-- Fechas de día a mediodía local (T12:00); nunca toISOString para claves.
-- toDateKey -> YYYY-MM-DD local. generateId = timestamp base36+random.
-- Ítems con created/updated (ms). Merge determinista (updated, luego created).
-- Side effects fuera de updaters. Stores con refs. Animaciones sin layout/width (scaleX). window.kalenDesktop solo Electron.
-
-## 10. Claves localStorage
-kalen_events, kalen_periods, kalen_schedule_blocks, kalen_schedule_config, kalen_outbox_events, kalen_outbox_periods, kalen_outbox_schedule, kalen_outbox_events:dismissed, kalen_outbox_periods:dismissed, kalen_outbox_schedule:dismissed, kalen_custom_colors, kalen_server_url, kalen_server_id, kalen_sync_mode, kalen_auto_sync, kalen_client_id, kalen_pair_token, kalen_theme_id, kalen_theme_mode.
-
-## 11. Comandos
-- Backend: cd backend && npm install && npm start (:3000)
-- Frontend dev: cd frontend && npm install && npm run dev (:5173, proxy /api->:3000)
-- Escritorio dev: cd desktop && npm install && npm start
-- EXE y APK: seguir los comandos de terminal de BUILD.md.
-
-## 12. Estado
-Funciona: eventos, períodos, horario, temas, frases, PWA, sync LWW con tombstones y outbox persistente, pase de un uso + token, centro de notificaciones con guardar/descartar, política de cambios entrantes, autoinicio y segundo plano en escritorio y Android, roles server/client.
-Corregido en esta revisión: arranque del EXE, datos en carpeta de usuario, bandeja de sistema, autoinicio oculto, servicio Android y receptor de encendido, notificaciones nativas, descartes persistentes, rueda cromática con código hex y paleta guardada, información completa de bloques de horario.
-Pendiente: probar en un dispositivo Android real y confirmar que el fabricante permite el arranque desde `BOOT_COMPLETED`. Mejoras: i18n.
-
-## 13. Licencia
-
-© 2026 **eddydktslorp**. El código original de Kalen se distribuye bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). Puedes usar, copiar, modificar y redistribuir el proyecto sin coste para fines no comerciales, siempre que conserves el aviso de autoría (`Required Notice`) y la licencia. El uso comercial no está permitido. Es una licencia de código disponible, no una licencia de código abierto aprobada por la OSI.
-
-Las dependencias y recursos de terceros conservan sus propias licencias.
+Las dependencias y recursos de terceros mantienen sus licencias propias.
