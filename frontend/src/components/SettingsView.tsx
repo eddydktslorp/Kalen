@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Bell, Check, Download, Trash2, Upload } from 'lucide-react'
+import { Bell, Check, Download, RefreshCw, Trash2, Upload } from 'lucide-react'
 import type { KalenEvent, SyncMode } from '@/types'
 import { ThemePicker } from '@/components/ThemePicker'
 import { AutoStartToggle } from '@/components/AutoStartToggle'
 import { MarqueeStrip, BarcodeTag, TapeLabel } from '@/components/collage'
-import { getNotificationStatus } from '@/lib/platform'
+import { getDesktop, getNotificationStatus, openYapeSupport, type UpdateResult } from '@/lib/platform'
 
 interface SettingsViewProps {
   events: KalenEvent[]
@@ -38,12 +38,16 @@ const CHANGE_MODES: { id: SyncMode; label: string; sub: string }[] = [
   { id: 'paused', label: 'Desactivado', sub: 'No se aceptan cambios entrantes; tus cambios locales sí se envían.' },
 ]
 
+const RELEASES_URL = 'https://github.com/eddydktslorp/Kalen/releases/latest'
+
 export function SettingsView({
   events, onClearAll, showToast, syncMode, onSetSyncMode, pendingCount,
   onOpenNotifications, onRequestNotifications, onImportEvents,
 }: SettingsViewProps) {
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [notificationStatus, setNotificationStatus] = useState(getNotificationStatus)
+  const [update, setUpdate] = useState<UpdateResult | null>(null)
+  const [updateBusy, setUpdateBusy] = useState(false)
   const importFileRef = useRef<HTMLInputElement>(null)
 
   const exportData = () => {
@@ -83,14 +87,77 @@ export function SettingsView({
     }
   }
 
+  const handleOpenYape = () => {
+    if (!openYapeSupport()) {
+      showToast('Yape no está instalado. Abrimos su página de descarga.', 'info')
+    }
+  }
+
   const handleEnableNotifications = async () => {
     const ok = await onRequestNotifications()
     setNotificationStatus(ok ? 'granted' : getNotificationStatus())
     showToast(ok ? 'Notificaciones activadas' : 'No se pudo activar', ok ? 'success' : 'error')
   }
 
+  const checkUpdates = async () => {
+    const desktop = getDesktop()
+    if (!desktop?.checkForUpdates) {
+      setUpdate({ state: 'unavailable', message: 'La búsqueda automática está disponible en la app de Windows.' })
+      return
+    }
+    setUpdateBusy(true)
+    setUpdate(null)
+    try {
+      setUpdate(await desktop.checkForUpdates())
+    } catch {
+      setUpdate({ state: 'error', message: 'No se pudo consultar GitHub Releases.' })
+    } finally {
+      setUpdateBusy(false)
+    }
+  }
+
+  const downloadUpdate = async () => {
+    const desktop = getDesktop()
+    if (!desktop?.downloadUpdate) return
+    setUpdateBusy(true)
+    try {
+      const result = await desktop.downloadUpdate()
+      setUpdate(previous => ({ ...result, version: previous?.version }))
+    } catch {
+      setUpdate({ state: 'error', message: 'No se pudo descargar la actualización.' })
+    } finally {
+      setUpdateBusy(false)
+    }
+  }
+
+  const installUpdate = async () => {
+    const desktop = getDesktop()
+    if (!desktop?.installUpdate) return
+    setUpdateBusy(true)
+    try {
+      const result = await desktop.installUpdate()
+      setUpdate(previous => ({ ...result, version: previous?.version }))
+    } catch {
+      setUpdate({ state: 'error', message: 'No se pudo iniciar la instalación.' })
+    } finally {
+      setUpdateBusy(false)
+    }
+  }
+
+  const updateMessage = update?.state === 'available'
+    ? `Nueva versión ${update.version} disponible.`
+    : update?.state === 'current'
+      ? 'Ya tienes la última versión.'
+      : update?.state === 'downloaded'
+        ? 'Actualización descargada. Reinicia para instalarla.'
+        : update?.state === 'installing'
+          ? 'Reiniciando para instalar…'
+          : update?.state === 'error' || update?.state === 'unavailable'
+            ? update.message || 'Actualización no disponible.'
+            : 'Consulta GitHub Releases y te avisa antes de descargar.'
+
   const info = [
-    { label: 'Versión', value: 'v1.0.0' },
+    { label: 'Versión', value: 'v1.1.0' },
     { label: 'Eventos', value: `${events.length}` },
     { label: 'Almacenamiento', value: 'Local' },
   ]
@@ -158,6 +225,71 @@ export function SettingsView({
           <p className="font-mono text-[10px] font-bold uppercase tracking-widest mb-2 mt-5" style={{ color: 'var(--text-dim)' }}>Sistema</p>
           <AutoStartToggle />
 
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest mb-2 mt-5" style={{ color: 'var(--text-dim)' }}>Actualizaciones</p>
+          <div className="rounded-2xl border-[3px] p-4 mb-2" style={{ background: 'var(--bg-surface)', borderColor: 'var(--text-primary)' }}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-grotesk text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Aplicación de escritorio</p>
+                <p className="font-mono text-[10px] leading-relaxed mt-1" style={{ color: 'var(--text-dim)' }}>{updateMessage}</p>
+              </div>
+              {!!getDesktop()?.checkForUpdates && (
+                <button type="button" onClick={() => void checkUpdates()} disabled={updateBusy}
+                  aria-label="Buscar actualizaciones"
+                  className="shrink-0 min-h-[44px] inline-flex items-center gap-2 rounded-xl border-2 px-3 font-grotesk text-xs font-bold disabled:opacity-60"
+                  style={{ background: 'var(--accent)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                  <RefreshCw size={14} className={updateBusy ? 'animate-spin' : ''} />
+                  {updateBusy ? 'Consultando…' : 'Buscar'}
+                </button>
+              )}
+            </div>
+            {update?.state === 'available' && (
+              <button type="button" onClick={() => void downloadUpdate()} disabled={updateBusy}
+                className="w-full min-h-[44px] mt-3 rounded-xl border-2 px-3 font-grotesk text-xs font-bold disabled:opacity-60"
+                style={{ background: 'var(--accent-2)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                Descargar e instalar
+              </button>
+            )}
+            {update?.state === 'downloaded' && (
+              <button type="button" onClick={() => void installUpdate()} disabled={updateBusy}
+                className="w-full min-h-[44px] mt-3 rounded-xl border-2 px-3 font-grotesk text-xs font-bold disabled:opacity-60"
+                style={{ background: 'var(--accent-2)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                Reiniciar e instalar
+              </button>
+            )}
+            {!getDesktop()?.checkForUpdates && (
+              <a href={RELEASES_URL} target="_blank" rel="noreferrer"
+                className="inline-block mt-2 font-mono text-[10px] font-bold underline" style={{ color: 'var(--accent-2)' }}>
+                Ver última versión en GitHub
+              </a>
+            )}
+          </div>
+
+          <p id="apoyo-title" className="font-mono text-[10px] font-bold uppercase tracking-widest mb-2 mt-5" style={{ color: 'var(--text-dim)' }}>Apoyo</p>
+          <section aria-labelledby="apoyo-title" className="rounded-2xl border-[3px] p-4" style={{ background: 'var(--bg-surface)', borderColor: 'var(--text-primary)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-grotesk text-sm font-bold" style={{ color: 'var(--text-primary)' }}>¿Te sirve Kalen?</p>
+              <a href="https://ko-fi.com/eddydktslorp" target="_blank" rel="noreferrer"
+                className="inline-flex min-h-[40px] items-center rounded-xl border-2 px-3 font-grotesk text-xs font-bold hover:underline"
+                style={{ background: 'var(--accent-3)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                Invitar un Ko-fi
+              </a>
+            </div>
+            <div className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <img src="/support/yape-qr.png" alt="Código QR para apoyar a Kalen por Yape" width={128} height={128}
+                className="h-32 w-32 shrink-0 rounded-xl bg-white p-2" />
+              <div className="min-w-0">
+                <p className="font-grotesk text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Yape</p>
+                <p className="font-mono text-[10px] leading-relaxed mt-1" style={{ color: 'var(--text-dim)' }}>Escanea el QR desde tu app o ábrelo directamente en Yape.</p>
+                <button type="button" onClick={handleOpenYape}
+                  className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl border-2 px-3 font-grotesk text-xs font-bold"
+                  style={{ background: 'var(--accent)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                  Abrir en Yape
+                </button>
+              </div>
+            </div>
+            <p className="font-mono text-[9px] leading-relaxed mt-3" style={{ color: 'var(--text-dim)' }}>Kalen no procesa pagos: Ko-fi y Yape se abren en su propia app o web.</p>
+          </section>
+
           <p className="font-mono text-[10px] font-bold uppercase tracking-widest mb-2 mt-5" style={{ color: 'var(--text-dim)' }}>Datos</p>
           <Row label="Exportar eventos" sub="JSON con todos tus eventos" onClick={exportData} right={<Download size={16} style={{ color: 'var(--text-primary)' }} />} />
           <Row label="Importar eventos" sub="Añade o actualiza desde un respaldo JSON" onClick={() => importFileRef.current?.click()} right={<Upload size={16} style={{ color: 'var(--text-primary)' }} />} />
@@ -176,10 +308,13 @@ export function SettingsView({
         <MarqueeStrip text="KALEN · SIN ANUNCIOS · SIN CUENTA · SIN INTERNET" reverse />
       </div>
 
-      <div className="px-4 mt-6 text-center">
+      <div className="px-4 mt-6 text-center studio-ui">
         <p className="font-display text-5xl uppercase tracking-tight text-outline" style={{ color: 'transparent' }}>Kalen</p>
         <p className="font-mono text-[10px] uppercase tracking-widest mt-2" style={{ color: 'var(--text-dim)' }}>Calendario académico personal</p>
-        <p className="font-mono text-[10px] tracking-wider mt-1" style={{ color: 'var(--text-dim)' }}>Por eddydktslorp</p>
+        <p className="font-mono text-[10px] tracking-wider mt-1" style={{ color: 'var(--text-dim)' }}>
+          <a href="https://github.com/eddydktslorp" target="_blank" rel="noreferrer" className="underline decoration-dotted hover:text-[var(--accent-2)]">Por eddydktslorp</a>
+        </p>
+        <p className="font-mono text-[9px] tracking-wider mt-1" style={{ color: 'var(--text-faint)' }}>Diseño Studio · tokens studio.css</p>
       </div>
     </div>
   )

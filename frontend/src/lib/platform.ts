@@ -30,6 +30,7 @@ interface KalenNative {
   areNotificationsEnabled?: () => boolean
   requestLocalNetworkPermission?: () => void
   notify?: (title: string, body: string) => void
+  openYape?: () => boolean
 }
 
 export function getDesktop(): KalenDesktop | undefined {
@@ -117,4 +118,15 @@ export function sendSystemNotification(title: string, body: string) {
   if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     try { new Notification(title, { body, icon: '/icon.svg' }) } catch { /* ignorar */ }
   }
+}
+
+export function openYapeSupport(): boolean {
+  const native = getKalenNative()
+  if (native?.openYape) {
+    try { return native.openYape() } catch { return false }
+  }
+  try {
+    window.open('https://www.yape.com.pe/', '_blank', 'noopener,noreferrer')
+    return true
+  } catch { return false }
 }

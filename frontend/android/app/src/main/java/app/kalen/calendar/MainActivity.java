@@ -8,6 +8,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -18,7 +19,12 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -33,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     static final int PERMISSION_REQUEST = 9101;
     static final int LOCAL_NETWORK_REQUEST = 9102;
     static final String LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK";
+    static final String YAPE_PACKAGE = "com.bcp.innovacxion.yapeapp";
 
     static boolean isAutoStartEnabled(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(AUTO_START, false);
@@ -208,6 +215,82 @@ public class MainActivity extends BridgeActivity {
                 NotificationManagerCompat.from(MainActivity.this)
                     .notify((int) (System.currentTimeMillis() % 1000000000), notification);
             } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openYape() {
+            boolean installed = getPackageManager().getLaunchIntentForPackage(YAPE_PACKAGE) != null;
+            if (!installed) {
+                runOnUiThread(() -> openYapeStore());
+                return false;
+            }
+            File qr = prepareYapeQr();
+            runOnUiThread(() -> {
+                if (qr != null) {
+                    try {
+                        Uri uri = FileProvider.getUriForFile(
+                            MainActivity.this, getPackageName() + ".fileprovider", qr
+                        );
+                        Intent share = new Intent(Intent.ACTION_SEND);
+                        share.setType("image/png");
+                        share.putExtra(Intent.EXTRA_STREAM, uri);
+                        share.setPackage(YAPE_PACKAGE);
+                        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(share);
+                        return;
+                    } catch (Exception ignored) {
+                    }
+                }
+                launchYapeApp();
+            });
+            return true;
+        }
+
+        private File prepareYapeQr() {
+            File directory = new File(getCacheDir(), "support");
+            if (!directory.exists() && !directory.mkdirs()) return null;
+            File target = new File(directory, "yape-qr.png");
+            if (target.exists() && target.length() > 0) return target;
+            try (
+                InputStream input = getAssets().open("public/support/yape-qr.png");
+                OutputStream output = new FileOutputStream(target)
+            ) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                return target;
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+
+        private void launchYapeApp() {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(YAPE_PACKAGE);
+            if (launch == null) {
+                openYapeStore();
+                return;
+            }
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(launch);
+            } catch (Exception ignored) {
+                openYapeStore();
+            }
+        }
+
+        private void openYapeStore() {
+            try {
+                startActivity(new Intent(
+                    Intent.ACTION_VIEW, Uri.parse("market://details?id=" + YAPE_PACKAGE)
+                ));
+            } catch (Exception ignored) {
+                try {
+                    startActivity(new Intent(
+                        Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + YAPE_PACKAGE)
+                    ));
+                } catch (Exception ignoredAgain) {
+                }
             }
         }
     }
