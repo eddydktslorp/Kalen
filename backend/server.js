@@ -387,12 +387,14 @@ async function serveFrontendIndex(reply) {
   return reply.type('text/html; charset=utf-8').send('<html><body><h2>Kalen Server âœ“</h2><p>API en /api/events</p></body></html>')
 }
 app.get('/', async (req, reply) => serveFrontendIndex(reply))
-app.get('/assets/*', async (req, reply) => {
-  const rel = req.params['*'] ?? ''; const assetPath = safeResolve(path.join('assets', rel))
-  if (!assetPath) return reply.code(400).send({ error: 'Bad path' })
-  if (existsSync(assetPath)) { const ext = path.extname(assetPath).toLowerCase(); return reply.type(MIME[ext] || 'application/octet-stream').send(createReadStream(assetPath)) }
+async function serveDistDirectory(reply, directory, rel) {
+  const filePath = safeResolve(path.join(directory, rel))
+  if (!filePath) return reply.code(400).send({ error: 'Bad path' })
+  if (existsSync(filePath)) { const ext = path.extname(filePath).toLowerCase(); return reply.type(MIME[ext] || 'application/octet-stream').send(createReadStream(filePath)) }
   return reply.code(404).send({ error: 'Not found' })
-})
+}
+app.get('/assets/*', async (req, reply) => serveDistDirectory(reply, 'assets', req.params['*'] ?? ''))
+app.get('/support/*', async (req, reply) => serveDistDirectory(reply, 'support', req.params['*'] ?? ''))
 app.get('/:file', async (req, reply) => {
   const { file } = req.params; const filePath = safeResolve(file)
   if (!filePath || !existsSync(filePath)) return reply.callNotFound()
