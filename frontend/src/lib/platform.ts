@@ -5,11 +5,21 @@
 
 export type AppRole = 'server' | 'client'
 
+export type UpdateResult = {
+  state: 'current' | 'available' | 'downloaded' | 'installing' | 'error' | 'unavailable'
+  version?: string
+  currentVersion?: string
+  message?: string
+}
+
 interface KalenDesktop {
   isDesktop?: boolean
   platform?: string
   getServerInfo?: () => Promise<{ port: number; url: string; role: AppRole; lanUrl?: string }>
   notify?: (title: string, body: string) => Promise<boolean>
+  checkForUpdates?: () => Promise<UpdateResult>
+  downloadUpdate?: () => Promise<UpdateResult>
+  installUpdate?: () => Promise<UpdateResult>
 }
 
 interface KalenNative {

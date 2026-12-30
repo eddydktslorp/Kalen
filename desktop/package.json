@@ -1,14 +1,18 @@
 {
   "name": "kalen-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "eddydktslorp",
   "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "description": "Kalen - calendario academico personal",
   "main": "main.cjs",
   "scripts": {
+    "launcher": "node build-launcher.mjs",
     "start": "node make-icon.mjs && electron .",
-    "dist": "node make-icon.mjs && electron-builder --win"
+    "dist": "node build-launcher.mjs && node make-icon.mjs && electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "electron": "^31.7.7",
@@ -19,7 +23,11 @@
   "build": {
     "appId": "app.kalen.calendar",
     "productName": "Kalen",
-    "electronLanguages": ["es", "es-419", "en-US"],
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
     "afterPack": "afterPack.cjs",
     "files": [
       "main.cjs",
@@ -53,13 +61,23 @@
       ],
       "icon": "icon.ico"
     },
+    "portable": {
+      "unpackDirName": "KalenPortable",
+      "artifactName": "${productName}-${version}-windows-x64-portable.${ext}"
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-${version}-windows-x64-setup.${ext}"
     },
-    "portable": {
-      "unpackDirName": "KalenPortable"
-    }
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "eddydktslorp",
+        "repo": "Kalen",
+        "releaseType": "release"
+      }
+    ]
   }
 }

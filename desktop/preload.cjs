@@ -7,4 +7,7 @@ contextBridge.exposeInMainWorld('kalenDesktop', {
   setAutoStart: (enable) => ipcRenderer.invoke('kalen:setAutoStart', enable),
   getServerInfo: () => ipcRenderer.invoke('kalen:getServerInfo'),
   notify: (title, body) => ipcRenderer.invoke('kalen:notify', title, body),
+  checkForUpdates: () => ipcRenderer.invoke('kalen:checkForUpdates'),
+  downloadUpdate: () => ipcRenderer.invoke('kalen:downloadUpdate'),
+  installUpdate: () => ipcRenderer.invoke('kalen:installUpdate'),
 })

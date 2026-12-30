@@ -1,6 +1,7 @@
 process.env.ELECTRON_DISABLE_SANDBOX = '1'
 const { app, BrowserWindow, shell, dialog, ipcMain, Tray, Menu, Notification } = require('electron')
 const { fork } = require('child_process')
+const { autoUpdater } = require('electron-updater')
 const path = require('path')
 const fs = require('fs')
 const net = require('net')
@@ -23,6 +24,20 @@ let serverPort = Number(process.env.KALEN_PORT) || 3100
 let serverUrl = ''
 let settingsFile = ''
 let logFile = ''
+let updateReady = false
+
+autoUpdater.autoDownload = false
+autoUpdater.autoInstallOnAppQuit = true
+
+function isNewerVersion(candidate, current) {
+  const parts = value => String(value || '').replace(/^v/, '').split(/[.-]/).slice(0, 3).map(part => Number(part) || 0)
+  const a = parts(candidate)
+  const b = parts(current)
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i]
+  }
+  return false
+}
 
 function readSettings() {
   try { return JSON.parse(fs.readFileSync(settingsFile, 'utf8')) } catch { return {} }
@@ -295,4 +310,37 @@ ipcMain.handle('kalen:notify', (_event, title, body) => {
     }
   } catch (error) { logError('notification', error) }
   return false
+})
+
+ipcMain.handle('kalen:checkForUpdates', async () => {
+  if (!app.isPackaged) return { state: 'unavailable', version: app.getVersion(), message: 'La búsqueda de actualizaciones está disponible en la app empaquetada.' }
+  try {
+    const result = await autoUpdater.checkForUpdates()
+    const remote = result && result.updateInfo && result.updateInfo.version
+    if (remote && isNewerVersion(remote, app.getVersion())) {
+      updateReady = false
+      return { state: 'available', version: remote, currentVersion: app.getVersion() }
+    }
+    return { state: 'current', version: app.getVersion() }
+  } catch (error) {
+    logError('updater-check', error)
+    return { state: 'error', message: 'No se pudo consultar GitHub Releases. Comprueba la conexión e inténtalo de nuevo.' }
+  }
+})
+
+ipcMain.handle('kalen:downloadUpdate', async () => {
+  try {
+    await autoUpdater.downloadUpdate()
+    updateReady = true
+    return { state: 'downloaded' }
+  } catch (error) {
+    logError('updater-download', error)
+    return { state: 'error', message: 'No se pudo descargar la actualización. Inténtalo de nuevo.' }
+  }
+})
+
+ipcMain.handle('kalen:installUpdate', () => {
+  if (!updateReady) return { state: 'error', message: 'Primero descarga la actualización disponible.' }
+  setImmediate(() => autoUpdater.quitAndInstall(false, true))
+  return { state: 'installing' }
 })
