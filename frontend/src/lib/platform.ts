@@ -31,6 +31,7 @@ interface KalenNative {
   requestLocalNetworkPermission?: () => void
   notify?: (title: string, body: string) => void
   openYape?: () => boolean
+  saveYapeQr?: () => boolean
 }
 
 export function getDesktop(): KalenDesktop | undefined {
@@ -127,6 +128,22 @@ export function openYapeSupport(): boolean {
   }
   try {
     window.open('https://www.yape.com.pe/', '_blank', 'noopener,noreferrer')
+    return true
+  } catch { return false }
+}
+
+export function downloadYapeQr(): boolean {
+  const native = getKalenNative()
+  if (native?.saveYapeQr) {
+    try { return native.saveYapeQr() } catch { return false }
+  }
+  try {
+    const link = document.createElement('a')
+    link.href = '/support/yape-qr.png'
+    link.download = 'kalen-qr-yape.png'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
     return true
   } catch { return false }
 }

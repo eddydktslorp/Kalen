@@ -5,7 +5,7 @@ import type { KalenEvent, SyncMode } from '@/types'
 import { ThemePicker } from '@/components/ThemePicker'
 import { AutoStartToggle } from '@/components/AutoStartToggle'
 import { MarqueeStrip, BarcodeTag, TapeLabel } from '@/components/collage'
-import { getDesktop, getNotificationStatus, openYapeSupport, type UpdateResult } from '@/lib/platform'
+import { downloadYapeQr, getDesktop, getNotificationStatus, openYapeSupport, type UpdateResult } from '@/lib/platform'
 
 interface SettingsViewProps {
   events: KalenEvent[]
@@ -91,6 +91,11 @@ export function SettingsView({
     if (!openYapeSupport()) {
       showToast('Yape no está instalado. Abrimos su página de descarga.', 'info')
     }
+  }
+
+  const handleDownloadQr = () => {
+    const ok = downloadYapeQr()
+    showToast(ok ? 'QR descargado' : 'No se pudo descargar el QR', ok ? 'success' : 'error')
   }
 
   const handleEnableNotifications = async () => {
@@ -279,12 +284,26 @@ export function SettingsView({
                 className="h-32 w-32 shrink-0 rounded-xl bg-white p-2" />
               <div className="min-w-0">
                 <p className="font-grotesk text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Yape</p>
-                <p className="font-mono text-[10px] leading-relaxed mt-1" style={{ color: 'var(--text-dim)' }}>Escanea el QR desde tu app o ábrelo directamente en Yape.</p>
-                <button type="button" onClick={handleOpenYape}
-                  className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl border-2 px-3 font-grotesk text-xs font-bold"
-                  style={{ background: 'var(--accent)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
-                  Abrir en Yape
-                </button>
+                <p className="font-mono text-[10px] leading-relaxed mt-1" style={{ color: 'var(--text-dim)' }}>
+                  {getDesktop()?.isDesktop
+                    ? 'Escanea el QR o descárgalo para compartirlo.'
+                    : 'Escanea el QR o ábrelo directamente en Yape.'}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {!getDesktop()?.isDesktop && (
+                    <button type="button" onClick={handleOpenYape}
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border-2 px-3 font-grotesk text-xs font-bold"
+                      style={{ background: 'var(--accent)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                      Abrir en Yape
+                    </button>
+                  )}
+                  <button type="button" onClick={handleDownloadQr} aria-label="Descargar QR de Yape"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border-2 px-3 font-grotesk text-xs font-bold"
+                    style={{ background: 'var(--accent-2)', borderColor: 'var(--text-primary)', color: 'var(--ink)' }}>
+                    <Download size={14} />
+                    Descargar QR
+                  </button>
+                </div>
               </div>
             </div>
             <p className="font-mono text-[9px] leading-relaxed mt-3" style={{ color: 'var(--text-dim)' }}>Kalen no procesa pagos: Ko-fi y Yape se abren en su propia app o web.</p>

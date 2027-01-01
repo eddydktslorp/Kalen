@@ -5,12 +5,16 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
@@ -22,6 +26,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -245,6 +250,56 @@ public class MainActivity extends BridgeActivity {
                 launchYapeApp();
             });
             return true;
+        }
+
+        @JavascriptInterface
+        public boolean saveYapeQr() {
+            File qr = prepareYapeQr();
+            if (qr == null) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, "kalen-qr-yape.png");
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Kalen");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                try (
+                    InputStream input = new FileInputStream(qr);
+                    OutputStream output = getContentResolver().openOutputStream(uri)
+                ) {
+                    if (output == null) throw new IllegalStateException();
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                    return true;
+                } catch (Exception ignored) {
+                    getContentResolver().delete(uri, null, null);
+                    return false;
+                }
+            }
+            File directory = new File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Kalen"
+            );
+            if (!directory.exists() && !directory.mkdirs()) return false;
+            File target = new File(directory, "kalen-qr-yape.png");
+            try (
+                InputStream input = new FileInputStream(qr);
+                OutputStream output = new FileOutputStream(target)
+            ) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                MediaScannerConnection.scanFile(
+                    MainActivity.this, new String[] { target.getAbsolutePath() }, new String[] { "image/png" }, null
+                );
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
         }
 
         private File prepareYapeQr() {

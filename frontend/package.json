@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node tests/syncCore.test.mjs && node tests/color.test.mjs",
+    "test": "node tests/syncCore.test.mjs && node tests/color.test.mjs && node tests/support.test.mjs",
     "cap:sync": "npm run build && cap sync",
     "cap:android": "cap open android"
   },
