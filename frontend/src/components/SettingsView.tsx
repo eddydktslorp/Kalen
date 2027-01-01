@@ -6,6 +6,7 @@ import { ThemePicker } from '@/components/ThemePicker'
 import { AutoStartToggle } from '@/components/AutoStartToggle'
 import { MarqueeStrip, BarcodeTag, TapeLabel } from '@/components/collage'
 import { downloadYapeQr, getDesktop, getNotificationStatus, openYapeSupport, type UpdateResult } from '@/lib/platform'
+import { toDateKey } from '@/lib/utils'
 
 interface SettingsViewProps {
   events: KalenEvent[]
@@ -55,7 +56,7 @@ export function SettingsView({
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `kalen_backup_${new Date().toISOString().split('T')[0]}.json`
+    a.download = `kalen_backup_${toDateKey(new Date())}.json`
     a.click()
     URL.revokeObjectURL(url)
     showToast('📦 Exportado correctamente', 'success')

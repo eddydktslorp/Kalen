@@ -149,6 +149,6 @@ kalen/
 
 ## Licencia
 
-Distribuido bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). El copyright y el aviso requerido pertenecen a eddydktslorp. Se permite usar, copiar, modificar y redistribuir para fines no comerciales conservando la licencia y la atribución; el uso comercial no está permitido. No es una licencia de código abierto aprobada por la OSI.
+Distribuido bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). El copyright © 2027 y el aviso requerido pertenecen a eddydktslorp. Se permite usar, copiar, modificar y redistribuir para fines no comerciales conservando la licencia y la atribución; el uso comercial no está permitido. No es una licencia de código abierto aprobada por la OSI.
 
 Las dependencias y recursos de terceros mantienen sus licencias propias.
