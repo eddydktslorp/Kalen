@@ -42,11 +42,12 @@ Un solo listado de criterios, aplicable a cualquier proyecto de eddydktslorp sin
 - No mostrar números de teléfono ni datos personales del autor en esta sección.
 - Evidencia: componente de Ajustes, recurso del QR, prueba de descarga y captura de la interfaz.
 
-## 6. Licencia no comercial con atribución
+## 6. Licencia no comercial con atribución y año vigente
 
 - Debe existir una licencia explícita que permita uso no comercial con atribución, por ejemplo PolyForm Noncommercial 1.0.0.
 - No sirven MIT, Apache, BSD, GPL o AGPL como licencia principal para este check.
 - El archivo de licencia debe nombrar al autor y el README debe explicar la licencia en una frase concreta.
+- El aviso de copyright de la licencia debe tener actualizado el año que corresponde según la fecha vigente (2027 al revisar esta versión). Un aviso con un año anterior no cumple: se corrige el año en la licencia, el NOTICE y la documentación que lo mencione.
 - Respetar las licencias de las dependencias y recursos de terceros.
 
 ## 7. Sistema de diseño Studio explícito
