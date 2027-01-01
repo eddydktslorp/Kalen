@@ -10,7 +10,7 @@ npm install
 npm run build
 ```
 
-El resultado queda en `frontend\dist`. Incluye la rueda de color, el centro de notificaciones, Ajustes con el actualizador, el soporte y la imagen del QR en `support\yape-qr.png`.
+El resultado queda en `frontend\dist`. Incluye la rueda de color, el centro de notificaciones, Ajustes con el actualizador, el soporte con QR descargable y la imagen en `support\yape-qr.png`.
 
 ## 2. Escritorio y lanzador Rust
 

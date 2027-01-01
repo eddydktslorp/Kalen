@@ -24,7 +24,7 @@ El instalador y el APK no están firmados por una autoridad comercial; Windows S
 
 ![Ajustes con la búsqueda de actualizaciones integrada](screenshots/03-ajustes-actualizacion.png)
 
-![Sección de apoyo con Ko-fi, QR de Yape y botón Abrir en Yape](screenshots/04-apoyo-y-autoria.png)
+![Sección de apoyo en escritorio con Ko-fi, QR de Yape y Descargar QR](screenshots/04-apoyo-y-autoria.png)
 
 ## Qué incluye
 
@@ -34,7 +34,7 @@ El instalador y el APK no están firmados por una autoridad comercial; Windows S
 - **Control de cambios entrantes**: guardar automáticamente, preguntar por notificaciones o desactivar la entrada sin dejar de enviar tus cambios. Desde Notificaciones puedes guardar o descartar cada solicitud; los descartes no reaparecen.
 - **Notificaciones del sistema**: avisos de cambios cuando Kalen no está visible, con permiso nativo en Android y notificaciones de escritorio en Windows.
 - **Segundo plano**: inicio automático opcional en la PC o el celular. En escritorio la app queda en la bandeja al cerrar; en Android usa un servicio en primer plano y un receptor de arranque.
-- **Apoyo y autoría**: enlaces a Ko-fi y QR de Yape en Ajustes; enlace al perfil de GitHub del autor.
+- **Apoyo y autoría**: enlaces a Ko-fi y QR de Yape en Ajustes; el QR se puede descargar. Abrir en Yape aparece en el móvil, no en escritorio. Enlace al perfil de GitHub del autor.
 - **Actualizador de escritorio**: consulta GitHub Releases, descarga la actualización y pide reiniciar para instalarla.
 
 ## Requisitos
@@ -62,7 +62,7 @@ La versión portable y el APK no se reemplazan solos: descarga el archivo nuevo 
 
 ## Apoyo
 
-Si Kalen te sirve, puedes invitar un Ko-fi en [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp) o apoyar por Yape escaneando el QR de **Ajustes > Apoyo** y pulsando **Abrir en Yape**. En Android, el botón envía el QR a la app de Yape o abre Yape si esa versión no acepta imágenes; si Yape no está instalado, abre su página de descarga. En escritorio abre el sitio oficial de Yape.
+Si Kalen te sirve, puedes invitar un Ko-fi en [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp) o apoyar por Yape escaneando el QR de **Ajustes > Apoyo**. El botón **Descargar QR** guarda la imagen; en Android la añade a `Pictures/Kalen` y en escritorio abre el diálogo de guardado. En Android, **Abrir en Yape** envía el QR a la app de Yape o abre Yape si esa versión no acepta imágenes; si no está instalado, abre su página de descarga. En escritorio no se muestra **Abrir en Yape**: solo están el QR y **Descargar QR**.
 
 ![QR de Yape para apoyar a Kalen](frontend/public/support/yape-qr.png)
 
@@ -119,6 +119,7 @@ kalen/
   frontend/   React 18 + TypeScript + Vite + Tailwind + Capacitor Android
   backend/    Fastify local: API, emparejamiento y archivos estáticos
   desktop/    Electron + lanzador Rust + electron-builder
+  docs/       Guía de criterios para proyectos de eddydktslorp
   screenshots/ Capturas reales de la app de escritorio
   BUILD.md    Guía paso a paso de compilación
 ```
@@ -126,10 +127,11 @@ kalen/
 - El lanzador Rust (`desktop/native`) inicia `KalenRuntime.exe --no-sandbox`, conserva el directorio de trabajo y espera a que termine; así el portable no pierde archivos temporales.
 - El backend sirve el frontend compilado, incluidas las imágenes de `/support/`.
 - El almacenamiento local usa `localStorage` en la interfaz y archivos JSON en el servidor; consulta el detalle en el código de `frontend/src/hooks` y `backend/server.js`.
+- El listado de criterios de calidad que se usan en los proyectos de eddydktslorp está en [docs/criterios-proyectos-eddydktslorp.md](docs/criterios-proyectos-eddydktslorp.md).
 
 ## Pruebas
 
-- `frontend`: 11 pruebas de sincronización y color, además de la compilación de producción.
+- `frontend`: 15 pruebas de sincronización, color y apoyo, además de la compilación de producción.
 - `backend`: 5 pruebas de integración de la API y emparejamiento.
 - `desktop/native`: pruebas unitarias del lanzador Rust.
 - La firma de Android y el arranque real desde `BOOT_COMPLETED` no se pueden comprobar sin un dispositivo o emulador; la compilación del APK sí se verifica.
