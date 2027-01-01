@@ -119,7 +119,7 @@ kalen/
   frontend/   React 18 + TypeScript + Vite + Tailwind + Capacitor Android
   backend/    Fastify local: API, emparejamiento y archivos estáticos
   desktop/    Electron + lanzador Rust + electron-builder
-  docs/       Guía de criterios para proyectos de eddydktslorp
+  docs/       Checklist único de calidad para proyectos de eddydktslorp
   screenshots/ Capturas reales de la app de escritorio
   BUILD.md    Guía paso a paso de compilación
 ```
@@ -127,7 +127,7 @@ kalen/
 - El lanzador Rust (`desktop/native`) inicia `KalenRuntime.exe --no-sandbox`, conserva el directorio de trabajo y espera a que termine; así el portable no pierde archivos temporales.
 - El backend sirve el frontend compilado, incluidas las imágenes de `/support/`.
 - El almacenamiento local usa `localStorage` en la interfaz y archivos JSON en el servidor; consulta el detalle en el código de `frontend/src/hooks` y `backend/server.js`.
-- El listado de criterios de calidad que se usan en los proyectos de eddydktslorp está en [docs/criterios-proyectos-eddydktslorp.md](docs/criterios-proyectos-eddydktslorp.md).
+- El checklist único de calidad, aplicable a cualquier proyecto de eddydktslorp, está en [docs/criterios-proyectos-eddydktslorp.md](docs/criterios-proyectos-eddydktslorp.md).
 
 ## Pruebas
 

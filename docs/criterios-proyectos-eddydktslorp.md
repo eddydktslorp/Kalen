@@ -1,196 +1,180 @@
-# Criterios para proyectos de eddydktslorp
+# Checklist de calidad para proyectos de eddydktslorp
 
-Lista de trabajo para revisar un proyecto antes de darlo por terminado. Los trece primeros puntos son los checks del panel de Dakota Helper; después están las reglas que fueron apareciendo en Kalen y que también sirven para los demás proyectos.
+Un solo listado de criterios, aplicable a cualquier proyecto de eddydktslorp sin importar el lenguaje ni la plataforma. Cada punto es un check que se debe cumplir antes de cerrar una entrega. La evidencia debe estar en el repositorio o en la release, no solo en una conversación: una fuente versionada, una prueba que pasa, una captura real, un registro de compilación, un activo de release con su hash o un enlace público al commit.
 
-## Los trece checks base
+## 1. Escritorio en Rust real y app Android real
 
-### 1. Código optimizado: Rust real y Android real
+- El escritorio debe incluir Rust auténtico: `Cargo.toml`, código fuente `.rs`, un binario compilado y un build reproducible desde el repositorio.
+- Android debe ser una app real: proyecto con `AndroidManifest.xml`, código nativo cuando la función lo necesite y un APK instalable.
+- No cuentan una mención en el README, un archivo aislado sin proyecto ni una captura de pantalla.
+- Si la app de escritorio usa Electron u otro runtime, el componente Rust debe ser funcional y arrastrarse al empaquetado. Si es Tauri, el núcleo Rust ya debe estar presente.
+- Evidencia: fuentes, manifiestos de build y comandos que produzcan el binario y el APK.
 
-- El proyecto de escritorio debe incluir Rust auténtico: `Cargo.toml`, código `.rs` y un artefacto compilado. Una mención en el README o un comentario no cuenta.
-- En Kalen el runtime de escritorio sigue siendo Electron, pero el lanzador que arranca el núcleo y espera a que termine está escrito en Rust en `desktop/native`. Ese componente es real y se compila en cada `npm run dist`.
-- Android debe ser una app real: proyecto con `AndroidManifest.xml`, código nativo cuando la función lo necesite y un APK que se pueda instalar.
-- Verificar que el binario Rust y el APK se construyan desde el repositorio, no que sean archivos sueltos sin fuente.
+## 2. Higiene del repositorio y del código
 
-### 2. Código depurado, sin restos
+- Sin marcas de trabajo pendiente, puntos de interrupción ni trazas de depuración en el código que se publica.
+- Sin código comentado que ya no se usa, sin logs de prueba y sin salidas de consola añadidas para depurar.
+- Sin archivos temporales, copias de respaldo, registros de error, capturas viejas ni carpetas generadas como `node_modules`, `dist`, `build`, `target` o `.gradle` dentro del historial.
+- Los binarios de trabajo y los temporales deben quedar ignorados. Las entregas van en releases o en la carpeta de artefactos definida por el proyecto.
+- Evidencia: `git status` limpio y revisión de los archivos rastreados.
 
-- No dejar marcas de pendientes en el código, instrucciones de pausa de depuración ni salidas de consola para depurar.
-- No versionar archivos temporales, copias de respaldo, registros de error, capturas de prueba ni carpetas generadas como `node_modules`, `dist`, `build`, `target` o `.gradle`.
-- El `.gitignore` debe cubrir los temporales y los binarios de trabajo; lo que se publica como entrega va en la release, no en el historial.
-- Al cerrar una ronda: borrar scripts de prueba, cerrar procesos de test y revisar `git status` antes de hacer el commit.
+## 3. Privacidad y datos sensibles
 
-### 3. Datos sensibles limpios
+- No versionar rutas con nombre de usuario, correos, teléfonos, tokens, contraseñas, claves privadas ni cadenas de conexión con credenciales. Esto incluye código, README, documentación, configuración, capturas y cuerpo de las releases.
+- Las credenciales reales viven en variables de entorno o en un gestor de secretos. Los archivos temporales que contengan secretos se borran al terminar.
+- Los datos de ejemplo deben ser ficticios o claramente anonimizados.
+- La app debe ser local-first siempre que el producto lo permita: datos en el dispositivo y en almacenamiento local, sin cuentas ni nube obligatoria. Las salidas de red deben estar justificadas.
+- No pedir permisos del sistema antes de que una función los necesite.
+- Evidencia: búsqueda en todo el repositorio y revisión de los activos publicados.
 
-- No versionar rutas con nombre de usuario, correos, teléfonos, tokens, claves privadas, contraseñas ni secretos. Esto incluye README, capturas, notas de release y archivos de configuración.
-- Los valores de ejemplo deben ser claramente inventados y las credenciales reales viven en variables de entorno o en el gestor de secretos.
-- En Kalen se quitó el número de Yape de la app, del README, de las capturas y de la release; se conserva solo el QR y la acción de abrir o descargar.
-- Cuando se pide quitar un dato, buscar en todo el repositorio y también en los artefactos publicados.
-
-### 4. Autoría actualizada
+## 4. Autoría en documentación y configuración
 
 - README, licencia y configuración de build deben reconocer a eddydktslorp.
-- Revisar al menos `package.json`, `Cargo.toml`, `build.gradle` o el manifiesto Android, según las plataformas del proyecto.
-- La autoría en metadatos no sustituye la marca visible dentro de la app del check 12.
+- Revisar al menos el gestor de paquetes, el manifiesto de Rust o Tauri, Gradle, el manifiesto Android y el empaquetador de escritorio, según las plataformas del proyecto.
+- La autoría en metadatos no reemplaza la marca visible dentro de la app.
 
-### 5. Apoyo dentro de Ajustes
+## 5. Apoyo dentro de la app
 
-- Debe haber un botón, enlace o QR de donación en la pantalla de Ajustes o en una pantalla de soporte de la app. Solo documentarlo en el README no cumple.
-- En Kalen: Ko-fi y QR de Yape en **Ajustes > Apoyo**.
-- El QR debe tener un botón **Descargar QR** al lado de las acciones de Yape.
-- **Abrir en Yape** se muestra en móvil. En escritorio no existe una app de Yape, así que no se muestra ese botón: quedan el QR y **Descargar QR**.
-- En Android, **Abrir en Yape** intenta compartir el QR con la app instalada o abrir Yape; en navegador abre el sitio oficial. El QR se guarda en `Pictures/Kalen` en Android; en escritorio y web se descarga como imagen.
+- Debe haber un enlace, botón o QR de donación en Ajustes o en una pantalla de soporte de la app. Solo documentarlo en el README no cumple.
+- Si se muestra un QR, debe ofrecer un botón **Descargar QR** junto a las acciones de la plataforma de pago.
+- En escritorio no se muestran acciones que dependan de una app móvil inexistente. Solo se habilitan las opciones que funcionan en esa plataforma.
+- En Android, la descarga debe guardar la imagen en una ubicación visible para el usuario; en navegador o escritorio debe descargarse como archivo.
 - No mostrar números de teléfono ni datos personales del autor en esta sección.
+- Evidencia: componente de Ajustes, recurso del QR, prueba de descarga y captura de la interfaz.
 
-### 6. Licencia no comercial con atribución
+## 6. Licencia no comercial con atribución
 
-- Usar una licencia que permita uso no comercial con atribución, explícita y visible. En Kalen se usa PolyForm Noncommercial 1.0.0.
+- Debe existir una licencia explícita que permita uso no comercial con atribución, por ejemplo PolyForm Noncommercial 1.0.0.
 - No sirven MIT, Apache, BSD, GPL o AGPL como licencia principal para este check.
 - El archivo de licencia debe nombrar al autor y el README debe explicar la licencia en una frase concreta.
-- Respetar las licencias de las dependencias. El panel solo avisa; no cambia licencias automáticamente.
+- Respetar las licencias de las dependencias y recursos de terceros.
 
-### 7. Diseño Studio explícito
+## 7. Sistema de diseño Studio explícito
 
-- La interfaz debe usar de forma comprobable el sistema Studio: `StudioProvider`, `studio.css`, tokens `--studio`, `data-studio` o nombres equivalentes.
+- La interfaz debe usar de forma comprobable el sistema Studio: `StudioProvider`, `studio.css`, tokens `--studio`, `data-studio` o mecanismos equivalentes.
 - No cuentan las menciones a Android Studio, Visual Studio ni etiquetas decorativas.
-- En Kalen el tema y los estilos usan tokens propios y el pie de Ajustes muestra «Diseño Studio».
-- Comprobar que el sistema se aplique en la interfaz real, no solo que el archivo exista.
+- El sistema debe aplicarse a la interfaz real, no solo existir como archivo.
+- Evidencia: proveedor, tokens, estilos aplicados y una sección visible que identifique el diseño.
 
-### 8. Última release pública
+## 8. Última release pública y coherente
 
-- La versión más reciente del proyecto debe existir como release pública, no borrador ni prerelease.
-- Debe incluir los activos que el README promete; para Kalen: instalador, portable, APK, `.blockmap`, `latest.yml` y sumas SHA-256.
-- Mantener la misma versión en frontend, escritorio, backend y Android antes de compilar.
-- Verificar la release por API: etiqueta, commit, nombres, tamaños y hashes.
-- Si se pide reemplazar una versión existente, se reemplazan todos sus activos y se recalcula `SHA256SUMS.txt`; no se mezclan archivos viejos con nuevos. Si es una versión nueva, subir versión, etiqueta y activos juntos.
-- La descripción de la release debe reflejar el comportamiento real, especialmente cambios de interfaz.
+- La versión más reciente debe existir como release pública, no borrador ni prerelease.
+- La versión debe coincidir en frontend, escritorio, backend, Android y cualquier manifiesto.
+- Deben estar todos los activos que promete el README: instalador, portable, APK, mapas de bloque, metadatos del actualizador y sumas de verificación.
+- Verificar por API: etiqueta, commit, nombres, tamaños y hashes.
+- Si se reemplaza una versión existente, se mueve el tag al commit correspondiente y se reemplazan todos los activos y sumas; no se pueden mezclar archivos viejos con nuevos.
+- La descripción de la release debe reflejar el comportamiento real de la versión.
 
-### 9. Recursos base y extras
+## 9. Recursos base y extras
 
 - Base: README, licencia, configuración de build y assets que la app carga.
 - Extras valorados: documentación adicional, pruebas y flujos de CI.
-- Las pruebas deben cubrir lógica de riesgo. En Kalen hay pruebas del motor de sincronización, del selector de color, del backend, del lanzador y del contrato de descarga del QR.
+- Las pruebas deben cubrir la lógica de riesgo: persistencia, sincronización, permisos, actualizaciones, selector de color, descargas o el dominio principal del proyecto.
 - Un README extenso no compensa un activo faltante.
 
-### 10. Imágenes de uso
+## 10. Capturas de uso reales
 
 - Al menos tres capturas reales o una presentación del proyecto. Los iconos, logos, banners y pantallas de carga no cuentan.
-- En Kalen las capturas están en `screenshots/` y se insertan en el README con una descripción concreta.
-- Regenerarlas después de cualquier cambio visible de la interfaz: la captura de apoyo debe coincidir con los botones actuales.
-- Revisar que las capturas no muestran datos personales, números de teléfono ni información de prueba confidencial.
+- Deben estar en una carpeta rastreable y enlazadas desde el README con texto descriptivo.
+- Se regeneran después de cualquier cambio visible de la interfaz.
+- Revisar que no muestren datos personales, números de teléfono ni información confidencial.
 
-### 11. Actualizador integrado
+## 11. Actualizador integrado
 
 - La app debe tener un mecanismo real de actualización dentro de la interfaz. Un enlace a GitHub Releases no basta.
-- En Kalen: `electron-updater` en la app de escritorio instalada. **Ajustes > Actualizaciones** consulta GitHub Releases, avisa de una versión nueva, descarga solo cuando el usuario lo pide y permite reiniciar para instalar.
-- El empaquetado debe generar `latest.yml`, `.blockmap` y `app-update.yml`, y la release debe subirlos junto al instalador. Si falta `latest.yml`, la app no puede actualizar.
-- Dejar claro en la documentación qué plataformas se actualizan solas. En Kalen el portable y el APK se descargan e instalan manualmente; Android no tiene compra ni Play Store.
-- No descargar ni reiniciar sin consentimiento del usuario.
+- Debe consultar si hay una versión nueva, avisar al usuario y descargar solo con su consentimiento. La instalación o el reinicio también deben ser una acción explícita.
+- El empaquetado debe generar los metadatos que necesita el actualizador y la release debe publicarlos.
+- Documentar qué plataformas se actualizan solas y cuáles se actualizan manualmente. No prometer actualización automática en una plataforma que no la tiene.
+- Evidencia: dependencia o implementación real, handler de la app, configuración del empaquetado, metadatos publicados y prueba del flujo.
 
-### 12. Marca de autoría dentro de la app
+## 12. Marca de autoría dentro de la app
 
-- La interfaz debe mostrar una etiqueta visible del tipo «Por eddydktslorp», normalmente al final de Ajustes, con un enlace clicable a `https://github.com/eddydktslorp`.
-- No cuenta si solo aparece en README, en la licencia, en los metadatos o como texto incrustado en el binario.
-- Verificar que el enlace abra el perfil en navegador o navegador externo, según la plataforma.
+- La interfaz debe mostrar una etiqueta visible del tipo «Por eddydktslorp», normalmente al final de Ajustes o en la pantalla de soporte.
+- Debe ser clicable y abrir el perfil `https://github.com/eddydktslorp`.
+- No cuenta si solo aparece en README, en la licencia, en los metadatos del binario o como texto incrustado en una imagen.
 
-### 13. README y commits con voz propia
+## 13. README claro, honesto y con voz propia
 
-- README concreto desde la primera línea: qué hace, para quién y en qué plataformas funciona.
-- Quick start con comandos copiables en bloques de PowerShell y requisitos reales.
-- Explicar límites explícitos: sin nube, la sincronización necesita la laptop abierta, el APK es de depuración, el portable no se actualiza solo, etc.
-- Nada de relleno de marketing ni frases simétricas de escaparate. Preferir cifras, comportamiento y frases que alguien mantendría dentro de seis meses. No usar etiquetas que suenen a IA o a producto genérico; nombrar lo que hay, por ejemplo «Calendario académico personal».
-- Incluir autoría, apoyo, licencia y enlace a las capturas.
+- Desde la primera línea debe quedar claro qué hace el proyecto, para quién y en qué plataformas funciona.
+- Incluir inicio rápido con comandos copiables, requisitos reales, enlace a la guía de compilación, autoría, licencia, apoyo y capturas.
+- Explicar los límites: qué no funciona, qué plataformas no existen, qué se actualiza manualmente y qué depende de permisos o servicios externos.
+- Sin relleno de marketing ni frases simétricas de escaparate. Preferir cifras, comportamiento y frases que alguien mantenga dentro de seis meses.
+- No usar etiquetas que suenen a IA ni a producto genérico; nombrar lo que hay.
+
+## 14. Commits legibles y trazables
+
 - En los últimos diez commits, al menos el 80 % deben usar prefijo Conventional (`feat`, `fix`, `build`, `ci`, `refactor`, `chore`, `docs`, `test`, `perf`, `style`, `revert`).
-- Al menos el 50 % de esos diez commits deben tener un cuerpo útil de 30 caracteres o más; el cuerpo explica el porqué, la alternativa descartada o el efecto secundario, no repite el diff.
-- Ningún asunto de más de 72 caracteres. Título en imperativo y presente, con alcance cuando aporte: `fix(sync): ...`.
-- Los cambios de dependencias o herramientas van como `build`; los de CI como `ci`; las versiones y limpieza como `chore`.
+- Al menos el 50 % de esos diez commits deben tener un cuerpo útil de 30 caracteres o más. El cuerpo explica el porqué, la alternativa descartada o el efecto secundario, no repite el diff.
+- Ningún asunto de más de 72 caracteres. Título en imperativo y presente, con alcance cuando aporte.
+- Los cambios de dependencias o herramientas van como `build`; los de CI como `ci`; las versiones y la limpieza como `chore`.
+- Separar los cambios en commits temáticos y dejar el árbol limpio al terminar.
 
-## Reglas acumuladas de producto y mantenimiento
+## 15. Datos persistentes y migraciones seguras
 
-### 14. Local-first y privacidad por diseño
+- Los datos de escritorio deben quedar en una carpeta persistente del usuario o junto al ejecutable, nunca dentro de `resources` ni de una carpeta que el empaquetado reemplace.
+- Las actualizaciones y recompilaciones no deben borrar eventos, configuraciones, tokens, preferencias ni datos personalizados.
+- Usar escritura atómica y mantener una cola de cambios local persistente cuando exista edición sin conexión.
+- Prever exportación e importación de respaldo si el proyecto almacena datos importantes.
+- Evidencia: claves de almacenamiento, rutas de datos y prueba de que sobreviven al reinicio o actualización.
 
-- Los datos del usuario viven en el dispositivo: almacenamiento local del cliente y archivos JSON del servidor en escritorio. No hay cuentas, nube, anuncios ni rastreadores.
-- La sincronización es por red local; documentar que no hay relé ni servidor público.
-- Las salidas de red permitidas deben estar justificadas: comprobar actualizaciones y los enlaces de apoyo que el usuario decide abrir.
-- No pedir permisos de Android por adelantado. Pedir permiso de notificaciones y red local cuando una función lo necesita.
+## 16. Sincronización fiable cuando el proyecto la incluye
 
-### 15. Los datos del usuario no se pueden perder
-
-- Los datos de escritorio deben estar en una carpeta persistente de usuario (en Kalen, `KalenData` junto al ejecutable o la carpeta del portable) y no dentro de `resources`, que el empaquetado reemplaza.
-- Las actualizaciones y recompilaciones no deben borrar eventos, períodos, horario ni tokens de emparejamiento.
-- Mantener escritura atómica y una cola de cambios locales persistentes en el motor de sincronización.
-- Si se guardan colores o preferencias personalizadas, sobreviven al cierre y a la actualización.
-
-### 16. Sincronización con reglas explícitas
-
-- Definir resolución de conflictos: en Kalen es LWW por `updated`, con tombstones para borrados; a igual timestamp se desempata de forma determinista.
-- Toda escritura debe ser idempotente y el servidor devuelve el estado canónico.
+- Definir la resolución de conflictos: en un modelo LWW, gana `updated` mayor; a igual timestamp se desempata de forma determinista; los borrados viajan como tombstones.
+- Toda escritura debe ser idempotente y el servidor debe devolver el estado canónico.
 - Usar ETag y GET condicional para no descargar lo que no cambió.
-- La cola de salida (outbox) guarda altas, ediciones y borrados aunque no haya red. Una edición nueva durante un envío no puede perderse.
-- Un emparejamiento exitoso rota el pase; el token no se muestra por la LAN sin control; las rutas de emparejamiento y los CORS están limitados a los orígenes necesarios.
-- El estado de éxito no se declara por una prueba vieja: se agrega el estado de todos los dominios.
+- La cola de salida debe conservar altas, ediciones y borrados aunque no haya red. Una edición hecha durante un envío no puede perderse.
+- El emparejamiento debe rotar el pase tras un uso exitoso, proteger el token y limitar CORS a los orígenes necesarios.
+- El estado visible de conexión debe agregar el estado de todos los dominios, no depender de una prueba vieja.
 
-### 17. Política de cambios entrantes y notificaciones
+## 17. Control de cambios entrantes y notificaciones
 
-- Debe existir una política clara y visible en Ajustes: guardar automáticamente, preguntar por notificaciones o desactivar cambios entrantes.
-- En «Preguntar», cada cambio remoto se presenta como solicitud con **Guardar** y **Descartar**. Descartar una versión no debe resucitarla en cada sondeo.
-- Desactivar cambios entrantes no detiene el envío de los cambios locales ni el sondeo.
+- Debe existir una política visible en Ajustes: guardar automáticamente, preguntar por notificaciones o desactivar cambios entrantes.
+- Desactivar cambios entrantes no debe detener el envío de cambios locales ni el sondeo.
+- En modo preguntar, cada cambio remoto se presenta como solicitud con **Guardar** y **Descartar**. Descartar una versión no debe resucitarla en cada sondeo.
 - Las notificaciones del sistema se piden con permiso y solo cuando la app no está visible; dentro de la app se usa el centro de notificaciones.
-- En Android, cerrar el centro de notificaciones puede usar una actividad, pero los cambios pendientes deben persistir.
+- El contador de pendientes debe verse en la navegación y los estados vacíos deben explicar qué hacer.
 
-### 18. Segundo plano e inicio automático con límites honestos
+## 18. Autoarranque y segundo plano con límites honestos
 
-- El inicio automático debe ser opcional y estar en Ajustes; en escritorio usa bandeja y ventana oculta si se pide, y cierra limpio.
-- En Android, un servicio en primer plano y un receptor de arranque cubren el caso, siempre que el usuario active la opción.
-- Documentar que los fabricantes pueden bloquear el arranque desde `BOOT_COMPLETED` y que el ahorro de batería puede matar el servicio.
-- No prometer funcionamiento en la nube ni actualización automática de una compilación de depuración.
+- El inicio automático debe ser opcional y estar en Ajustes, desactivado por defecto.
+- En escritorio se usa la bandeja del sistema y una ventana oculta si el usuario lo pide; el cierre debe ser limpio y no dejar procesos huérdanos.
+- En Android se usa un servicio en primer plano y un receptor de arranque cuando el proyecto lo necesite.
+- Documentar que el fabricante puede bloquear el arranque y que el ahorro de batería puede detener el servicio. No prometer nube ni disponibilidad permanente que no exista.
 
-### 19. Interfaz usable, accesible y coherente
+## 19. Interfaz usable, accesible y coherente
 
-- Los modales se montan en un portal por encima de la navegación, respetan hora segura y no bloquean el scroll de fondo.
-- En móvil, los controles tienen al menos 40–44 píxeles de alto; los botones y enlaces tienen nombre accesible.
-- El horario debe caber sin texto cortado; la rejilla puede desplazarse horizontalmente en pantallas pequeñas y mantener la columna de horas visible.
-- En cada bloque del horario mostrar la información que quepa según su alto: asignatura, hora, docente, teoría, práctica y nota. El título completo también debe estar disponible.
-- Los campos de color necesitan una forma de volver al valor válido si el código hex escrito no es correcto; la paleta personalizada se guarda y no desaparece al elegir otro color.
-- Evitar estilos que amplíen la página sin control; revisar el resultado con capturas reales antes de publicar.
+- Los modales se montan en un portal por encima de la navegación, respetan áreas seguras y no dejan scroll de fondo.
+- Los controles táctiles deben medir al menos 40–44 píxeles de alto y tener nombre accesible. Los iconos y botones deben funcionar con teclado o foco visible cuando la plataforma lo permita.
+- Si hay rejilla de horario, mostrar asignatura, hora, docente, teoría, práctica y nota según el espacio disponible; mantener legible el texto y permitir desplazamiento cuando no quepan todas las columnas.
+- Si hay selector de color, incluir rueda cromática con punto arrastrable, código hexadecimal editable con validación y paleta personalizada persistente.
+- Las acciones deben existir solo en las plataformas donde tienen sentido. No mostrar botones que abran apps inexistentes.
+- Revisar el resultado con capturas reales antes de publicar.
 
-### 20. Código legible sin ruido
+## 20. Código legible y convenciones seguras
 
 - No añadir comentarios que repitan lo que dice la línea; reservarlos para decisiones no obvias.
-- No dejar registros de depuración ni mensajes de consola de prueba en la app.
-- Preferir funciones pequeñas, nombres claros y datos tipados; los efectos externos van fuera de actualizadores de estado.
-- Las fechas de día se manejan con claves locales (`YYYY-MM-DD`), evitando `toISOString` para ellas.
-- No mezclar idiomas en la interfaz: textos para el usuario en español, identificadores del código en inglés.
+- Preferir funciones pequeñas, nombres claros, datos tipados y efectos externos fuera de los actualizadores de estado.
+- Las fechas de día se manejan con claves locales `YYYY-MM-DD`, evitando `toISOString` para ellas.
+- Interfaz en el idioma del producto e identificadores de código consistentes.
+- No mezclar logs de depuración ni mensajes de prueba en la versión publicada.
 
-### 21. Documentación de límites y honestidad de pruebas
+## 21. Pruebas reales y documentación honesta
 
-- El README debe decir lo que no funciona o lo que no se pudo probar. Si no se probó en un Android físico, se indica.
-- No afirmar que el inicio automático funciona en todos los fabricantes si solo se compiló.
-- Los requisitos de compilación (Node, Rust, JDK, SDK de Android) y los comandos van juntos en un bloque copiable.
-- `BUILD.md` explica el flujo completo; el README enlaza a él en vez de duplicar todos los pasos.
-- Las pruebas automatizadas no sustituyen una comprobación de la app empaquetada: abrir el ejecutable de `win-unpacked` o la release instalada y revisar al menos las pantallas clave.
+- Pasar pruebas unitarias, de integración y de compilación del proyecto. Las pruebas de lógica no sustituyen la comprobación de la app empaquetada.
+- Abrir el ejecutable o la release y revisar al menos las pantallas clave.
+- Si no se probó en un dispositivo físico, emulador o sistema operativo concreto, decirlo en la documentación y en la entrega.
+- Documentar los requisitos de compilación (lenguajes, SDK, herramientas) y los comandos en un bloque copiable.
+- No afirmar que una función nativa funciona en todos los dispositivos si solo se compiló.
 
-### 22. Flujo de cierre de una entrega
+## 22. Cierre y publicación reproducible
 
-1. Implementar el cambio y actualizar textos, documentación y pruebas.
-2. Pasar pruebas de frontend, backend y lanzador; compilar frontend.
-3. Sincronizar Capacitor y compilar el APK cuando haya cambios web o Android.
+1. Implementar el cambio y actualizar textos, documentación, pruebas y capturas afectadas.
+2. Pasar pruebas y compilar el frontend o la interfaz.
+3. Sincronizar y compilar la app móvil cuando haya cambios web o Android.
 4. Empaquetar escritorio con el frontend y el backend ya compilados y con las dependencias de producción presentes.
-5. Copiar los artefactos a `artifacts/`, actualizar `latest.yml`, `.blockmap`, el APK y `SHA256SUMS.txt`; comprobar los hashes.
-6. Regenerar las capturas afectadas y revisar que no muestran datos personales.
-7. Hacer commits temáticos con Conventional Commits y cuerpo útil; revisar que el árbol quede limpio.
-8. Subir `main` y la etiqueta de versión; crear o reemplazar la release pública con todos sus activos y el cuerpo actualizado.
-9. Consultar la release por API para confirmar etiqueta, commit, nombres, tamaños y hashes; cerrar procesos de prueba.
-10. Entregar un resumen en español con lo cambiado, las pruebas realizadas, los artefactos publicados y las limitaciones (por ejemplo, dispositivo Android no disponible).
-
-## Orden rápido de revisión
-
-- [ ] Rust y Android reales, build reproducible.
-- [ ] Higiene del código y datos sensibles.
-- [ ] Autoría en README, licencia, build y Ajustes.
-- [ ] Apoyo dentro de Ajustes con QR descargable; en escritorio sin botón Abrir en Yape.
-- [ ] Licencia no comercial y sistema Studio explícito.
-- [ ] Actualizador real y versión coherente en todas las plataformas.
-- [ ] Release pública con todos los activos y hashes verificados.
-- [ ] Al menos tres capturas reales, actualizadas.
-- [ ] README con Quick Start, límites y licencia.
-- [ ] Últimos diez commits con prefijo, asunto breve y cuerpo que explique el porqué.
-- [ ] Sin procesos abiertos, temporales ni archivos sin commitear.
+5. Copiar los artefactos a la carpeta de entrega, actualizar metadatos del actualizador, APK y sumas de verificación; comprobar los hashes.
+6. Hacer commits temáticos con Conventional Commits y cuerpo útil.
+7. Subir la rama y la etiqueta de versión; crear o reemplazar la release pública con todos sus activos y el cuerpo actualizado.
+8. Consultar la release por API para confirmar etiqueta, commit, nombres, tamaños y hashes.
+9. Cerrar procesos de prueba, borrar credenciales temporales y revisar que el árbol quede limpio.
+10. Entregar un resumen en español con lo cambiado, pruebas realizadas, artefactos publicados y limitaciones.
