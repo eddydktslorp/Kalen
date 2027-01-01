@@ -1,14 +1,28 @@
 # Checklist de calidad para proyectos de eddydktslorp
 
-Un solo listado de criterios, aplicable a cualquier proyecto de eddydktslorp sin importar el lenguaje ni la plataforma. Cada punto es un check que se debe cumplir antes de cerrar una entrega. La evidencia debe estar en el repositorio o en la release, no solo en una conversación: una fuente versionada, una prueba que pasa, una captura real, un registro de compilación, un activo de release con su hash o un enlace público al commit.
+Un solo listado de criterios, aplicable a cualquier proyecto de eddydktslorp sin importar el lenguaje ni la plataforma. Cada punto es un check que se debe cumplir según el alcance real de cada proyecto antes de cerrar una entrega: un proyecto de escritorio no necesita APK y una app móvil no necesita Rust. La evidencia debe estar en el repositorio o en la release, no solo en una conversación: una fuente versionada, una prueba que pasa, una captura real, un registro de compilación, un activo de release con su hash o un enlace público al commit.
 
-## 1. Escritorio en Rust real y app Android real
+## 1. Código optimizado: Rust de escritorio y app Android cuando correspondan
 
-- El escritorio debe incluir Rust auténtico: `Cargo.toml`, código fuente `.rs`, un binario compilado y un build reproducible desde el repositorio.
-- Android debe ser una app real: proyecto con `AndroidManifest.xml`, código nativo cuando la función lo necesite y un APK instalable.
+- **Alcance por proyecto.** La app Android se exige solo a los proyectos que la contemplan: Kalen (1), Lumen PDF (5), Fake Impostor (6), Astronium (7) y SOLES (8). No se exige a CopyMaster (2), Descargador Universal (3) ni PDF-Shrink (4), que son proyectos de escritorio.
+- **Rust en escritorio.** Se exige a todo proyecto con objetivo de escritorio (1, 2, 3, 4, 5, 7 y 8): `Cargo.toml`, código fuente `.rs`, un binario compilado y un build reproducible desde el repositorio. Fake Impostor (6) es una app móvil sin objetivo de escritorio y no necesita Rust.
+- **Android.** Cuando corresponde, debe ser una app real: proyecto con `AndroidManifest.xml`, código nativo cuando la función lo necesite y un APK instalable.
 - No cuentan una mención en el README, un archivo aislado sin proyecto ni una captura de pantalla.
 - Si la app de escritorio usa Electron u otro runtime, el componente Rust debe ser funcional y arrastrarse al empaquetado. Si es Tauri, el núcleo Rust ya debe estar presente.
-- Evidencia: fuentes, manifiestos de build y comandos que produzcan el binario y el APK.
+- Evidencia: fuentes, manifiestos de build y comandos que produzcan el binario y, cuando corresponda, el APK.
+
+Resumen de plataformas exigidas:
+
+| Proyecto | Rust de escritorio | App Android |
+| --- | --- | --- |
+| Kalen (1) | Sí | Sí |
+| CopyMaster (2) | Sí | No requerida |
+| Descargador Universal (3) | Sí | No requerida |
+| PDF-Shrink (4) | Sí | No requerida |
+| Lumen PDF (5) | Sí | Sí |
+| Fake Impostor (6) | No requerido | Sí |
+| Astronium (7) | Sí | Sí |
+| SOLES (8) | Sí | Sí |
 
 ## 2. Higiene del repositorio y del código
 
@@ -41,6 +55,28 @@ Un solo listado de criterios, aplicable a cualquier proyecto de eddydktslorp sin
 - En Android, la descarga debe guardar la imagen en una ubicación visible para el usuario; en navegador o escritorio debe descargarse como archivo.
 - No mostrar números de teléfono ni datos personales del autor en esta sección.
 - Evidencia: componente de Ajustes, recurso del QR, prueba de descarga y captura de la interfaz.
+
+### Recursos reutilizables de apoyo: Ko-fi y QR
+
+Estos dos recursos son públicos y se pueden pegar en READMEs, fichas, guías, releases u otros archivos de los proyectos:
+
+- **Ko-fi (enlace):** [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp)
+- **QR de apoyo (Yape):** [abrir imagen](assets/apoyo_qr.png) · [URL pública de la imagen](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png)
+
+![QR de apoyo de eddydktslorp (Yape)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png)
+
+Para copiar en un archivo Markdown:
+
+```markdown
+[Ko-fi](https://ko-fi.com/eddydktslorp) · ![QR de apoyo de eddydktslorp (Yape)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png)
+```
+
+Para copiar en HTML:
+
+```html
+<a href="https://ko-fi.com/eddydktslorp">Ko-fi</a> ·
+<img src="https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png" alt="QR de apoyo de eddydktslorp (Yape)" width="180">
+```
 
 ## 6. Licencia no comercial con atribución y año vigente
 
