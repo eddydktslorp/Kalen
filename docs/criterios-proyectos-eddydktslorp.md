@@ -2,6 +2,22 @@
 
 Un solo listado de criterios, aplicable a cualquier proyecto de eddydktslorp sin importar el lenguaje ni la plataforma. Cada punto es un check que se debe cumplir según el alcance real de cada proyecto antes de cerrar una entrega: un proyecto de escritorio no necesita APK y una app móvil no necesita Rust. La evidencia debe estar en el repositorio o en la release, no solo en una conversación: una fuente versionada, una prueba que pasa, una captura real, un registro de compilación, un activo de release con su hash o un enlace público al commit.
 
+## Cómo leer los criterios
+
+- **Cumple:** hay evidencia rastreable en el repositorio, la release o una prueba.
+- **Por revisar:** la evidencia falta o no coincide con lo que se pide.
+- **No aplica:** el proyecto no tiene esa capacidad por diseño. No suma, no divide y no se exige una implementación artificial. Por ejemplo, la sincronización solo se evalúa en Kalen, Astronium y SOLES.
+- **Evidencia:** fuente versionada, prueba que pasa, captura real, registro de compilación, activo de release con su hash o enlace público al commit. Una conversación no sustituye la evidencia.
+
+## Mapa de los 22 criterios
+
+- **Alcance y base (1–6):** código optimizado, higiene, privacidad, autoría en docs/build, apoyo dentro de la app y licencia vigente.
+- **Producto y entrega (7–12):** diseño Studio, release pública, recursos, capturas de uso, actualizador y marca de autoría en la app.
+- **Documentación y trazabilidad (13–15):** README, commits y persistencia.
+- **Datos (16–18):** sincronización, cambios entrantes y autoarranque. Los dos primeros se omiten si el proyecto no sincroniza.
+- **Experiencia y cierre (19–22):** interfaz, código legible, pruebas honestas y publicación reproducible.
+- **Apéndice:** plantilla breve de apoyo para el cierre del README.
+
 ## 1. Código optimizado: Rust de escritorio y app Android cuando correspondan
 
 - **Alcance por proyecto.** La app Android se exige solo a los proyectos que la contemplan: Kalen (1), Lumen PDF (5), Fake Impostor (6), Astronium (7) y SOLES (8). No se exige a CopyMaster (2), Descargador Universal (3) ni PDF-Shrink (4), que son proyectos de escritorio.
@@ -56,27 +72,7 @@ Resumen de plataformas exigidas:
 - No mostrar números de teléfono ni datos personales del autor en esta sección.
 - Evidencia: componente de Ajustes, recurso del QR, prueba de descarga y captura de la interfaz.
 
-### Recursos reutilizables de apoyo: Ko-fi y QR
-
-Estos dos recursos son públicos y se pueden pegar en READMEs, fichas, guías, releases u otros archivos de los proyectos:
-
-- **Ko-fi (enlace):** [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp)
-- **QR de apoyo (Yape):** [abrir imagen](assets/apoyo_qr.png) · [URL pública de la imagen](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png)
-
-![QR de apoyo de eddydktslorp (Yape)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png)
-
-Para copiar en un archivo Markdown:
-
-```markdown
-[Ko-fi](https://ko-fi.com/eddydktslorp) · ![QR de apoyo de eddydktslorp (Yape)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png)
-```
-
-Para copiar en HTML:
-
-```html
-<a href="https://ko-fi.com/eddydktslorp">Ko-fi</a> ·
-<img src="https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png" alt="QR de apoyo de eddydktslorp (Yape)" width="180">
-```
+Para el README no se copia este bloque técnico dentro de Ajustes. El apoyo del README va al final y resumido; la plantilla está en el apéndice.
 
 ## 6. Licencia no comercial con atribución y año vigente
 
@@ -133,7 +129,8 @@ Para copiar en HTML:
 ## 13. README claro, honesto y con voz propia
 
 - Desde la primera línea debe quedar claro qué hace el proyecto, para quién y en qué plataformas funciona.
-- Incluir inicio rápido con comandos copiables, requisitos reales, enlace a la guía de compilación, autoría, licencia, apoyo y capturas.
+- Organizar el README en este orden: qué hace y para quién, inicio rápido con comandos copiables, requisitos reales, enlace a la guía de compilación, capturas, límites, autoría y licencia.
+- Incluir el apoyo **al final del README**, después del resto del contenido y en una sola sección breve. Basta una línea con Ko-fi y, como opción, el enlace al QR de Yape. No repetirlo en la introducción ni entre las instrucciones; no pegar bloques largos ni varias imágenes. Usar la plantilla del apéndice.
 - Explicar los límites: qué no funciona, qué plataformas no existen, qué se actualiza manualmente y qué depende de permisos o servicios externos.
 - Sin relleno de marketing ni frases simétricas de escaparate. Preferir cifras, comportamiento y frases que alguien mantenga dentro de seis meses.
 - No usar etiquetas que suenen a IA ni a producto genérico; nombrar lo que hay.
@@ -156,6 +153,7 @@ Para copiar en HTML:
 
 ## 16. Sincronización fiable cuando el proyecto la incluye
 
+- **Aplicabilidad:** solo Kalen (1), Astronium (7) y SOLES (8) tienen sincronización y deben cumplir este punto y el 17. CopyMaster (2), Descargador Universal (3), PDF-Shrink (4), Lumen PDF (5) y Fake Impostor (6) se registran como **No aplica**: no deben inventar sincronización ni sumar ni dividir en el total.
 - Definir la resolución de conflictos: en un modelo LWW, gana `updated` mayor; a igual timestamp se desempata de forma determinista; los borrados viajan como tombstones.
 - Toda escritura debe ser idempotente y el servidor debe devolver el estado canónico.
 - Usar ETag y GET condicional para no descargar lo que no cambió.
@@ -165,6 +163,7 @@ Para copiar en HTML:
 
 ## 17. Control de cambios entrantes y notificaciones
 
+- **Aplicabilidad:** solo se exige cuando el proyecto tiene sincronización (Kalen, Astronium y SOLES). En los demás se registra **No aplica**.
 - Debe existir una política visible en Ajustes: guardar automáticamente, preguntar por notificaciones o desactivar cambios entrantes.
 - Desactivar cambios entrantes no debe detener el envío de cambios locales ni el sondeo.
 - En modo preguntar, cada cambio remoto se presenta como solicitud con **Guardar** y **Descartar**. Descartar una versión no debe resucitarla en cada sondeo.
@@ -215,3 +214,17 @@ Para copiar en HTML:
 8. Consultar la release por API para confirmar etiqueta, commit, nombres, tamaños y hashes.
 9. Cerrar procesos de prueba, borrar credenciales temporales y revisar que el árbol quede limpio.
 10. Entregar un resumen en español con lo cambiado, pruebas realizadas, artefactos publicados y limitaciones.
+
+---
+
+## Apéndice: plantilla breve de apoyo para el README
+
+Va como última sección. Ko-fi es el enlace principal; el QR de Yape se ofrece como enlace compacto y opcional. La imagen se muestra solo si el proyecto decide incluirla, con un tamaño discreto.
+
+```markdown
+## Apoyo
+
+Este proyecto es libre y no comercial. Si te sirve, puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/eddydktslorp) o con [Yape (QR)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png).
+```
+
+Referencias: [Ko-fi](https://ko-fi.com/eddydktslorp) · [QR de apoyo (Yape)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png) · [imagen local](assets/apoyo_qr.png).
