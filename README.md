@@ -157,3 +157,5 @@ Las dependencias y recursos de terceros mantienen sus licencias propias.
 ## Apoyo
 
 Este proyecto es libre y no comercial. Si te sirve, puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/eddydktslorp) o con [Yape (QR)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png).
+
+<img src="docs/assets/apoyo_qr.png" alt="QR de apoyo de eddydktslorp (Yape)" width="180">
