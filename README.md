@@ -1,10 +1,8 @@
 # Kalen
 
-Calendario académico personal y local-first para Windows y Android. Organiza eventos, períodos y horario; sincroniza la laptop con el celular por la red local y guarda todo en tus dispositivos, sin cuentas ni servicios externos.
+Kalen es un calendario académico personal para estudiantes que quieren organizar eventos, períodos y horario en Windows y Android. Es local-first: guarda todo en tus dispositivos, sincroniza la laptop con el celular por la red local y no usa cuentas ni servicios externos.
 
-Hecho por [eddydktslorp](https://github.com/eddydktslorp). La interfaz usa el sistema de diseño Studio con tokens propios en `frontend/src/styles/studio.css`.
-
-## Descargar · versión 1.1.0
+## Inicio rápido
 
 Descargas en [GitHub Releases](https://github.com/eddydktslorp/Kalen/releases/latest):
 
@@ -16,35 +14,15 @@ Descargas en [GitHub Releases](https://github.com/eddydktslorp/Kalen/releases/la
 
 El instalador y el APK no están firmados por una autoridad comercial; Windows SmartScreen o Android pueden pedir confirmación. En Android, activa «Instalar apps desconocidas» solo para el archivo elegido. Los datos de escritorio viven en la carpeta `KalenData` junto al ejecutable.
 
-## Capturas
+Desde la carpeta de descargas:
 
-![Inicio con períodos y eventos en Kalen](screenshots/01-inicio.png)
+```powershell
+# Windows
+.\Kalen-1.1.0-windows-x64-setup.exe
 
-![Horario semanal con tutor, teoría, práctica y nota en cada bloque](screenshots/02-horario.png)
-
-![Ajustes con la búsqueda de actualizaciones integrada](screenshots/03-ajustes-actualizacion.png)
-
-![Sección de apoyo en escritorio con Ko-fi, QR de Yape y Descargar QR](screenshots/04-apoyo-y-autoria.png)
-
-## Qué incluye
-
-- **Eventos, períodos y horario**: altas, ediciones, borrados, cuentas regresivas y bloques semanales con tutor, teoría, práctica, nota y hora.
-- **Tema y color**: modo claro u oscuro, paletas curadas, rueda cromática con brillo, código hexadecimal editable y colores personalizados que permanecen guardados.
-- **Sincronización LWW por LAN**: laptop como servidor y celular como cliente; pase de un uso, token persistente, tombstones y cola de cambios locales.
-- **Control de cambios entrantes**: guardar automáticamente, preguntar por notificaciones o desactivar la entrada sin dejar de enviar tus cambios. Desde Notificaciones puedes guardar o descartar cada solicitud; los descartes no reaparecen.
-- **Notificaciones del sistema**: avisos de cambios cuando Kalen no está visible, con permiso nativo en Android y notificaciones de escritorio en Windows.
-- **Segundo plano**: inicio automático opcional en la PC o el celular. En escritorio la app queda en la bandeja al cerrar; en Android usa un servicio en primer plano y un receptor de arranque.
-- **Apoyo y autoría**: enlaces a Ko-fi y QR de Yape en Ajustes; el QR se puede descargar. Abrir en Yape aparece en el móvil, no en escritorio. Enlace al perfil de GitHub del autor.
-- **Actualizador de escritorio**: consulta GitHub Releases, descarga la actualización y pide reiniciar para instalarla.
-
-## Requisitos
-
-- Windows 10 u 11 x64 para el escritorio.
-- Android 8.0 o superior para el celular.
-- Ambos en la misma red local para sincronizar.
-- Node 22 o 24, Rust y Android Studio solo son necesarios para compilar.
-
-## Uso rápido
+# Android, con ADB y depuración USB activada
+adb install .\kalen-1.1.0-android-debug.apk
+```
 
 1. Abre Kalen en la laptop y ve a **Sync**. Allí aparece un pase de seis dígitos.
 2. Abre Sync en el celular con la misma Wi-Fi; Kalen busca la laptop automáticamente.
@@ -54,19 +32,12 @@ El instalador y el APK no están firmados por una autoridad comercial; Windows S
 
 La sincronización solo funciona mientras la laptop tiene Kalen abierto y ambos equipos comparten red. No hay nube ni servidor público.
 
-## Actualizaciones
+## Requisitos
 
-La aplicación de escritorio instalada incluye `electron-updater` y consulta las publicaciones de GitHub desde **Ajustes > Actualizaciones**. Primero avisa de la versión nueva; la descarga solo ocurre cuando pulsas **Descargar e instalar** y el reinicio se hace desde **Reiniciar y actualizar**. Al publicar una versión se suben el instalador, el portable, sus `.blockmap`, `latest.yml` y el APK.
-
-La versión portable y el APK no se reemplazan solos: descarga el archivo nuevo desde Releases. La primera versión con actualizador es 1.1.0.
-
-## Apoyo
-
-Si Kalen te sirve, puedes invitar un Ko-fi en [ko-fi.com/eddydktslorp](https://ko-fi.com/eddydktslorp) o apoyar por Yape escaneando el QR de **Ajustes > Apoyo**. El botón **Descargar QR** guarda la imagen; en Android la añade a `Pictures/Kalen` y en escritorio abre el diálogo de guardado. En Android, **Abrir en Yape** envía el QR a la app de Yape o abre Yape si esa versión no acepta imágenes; si no está instalado, abre su página de descarga. En escritorio no se muestra **Abrir en Yape**: solo están el QR y **Descargar QR**.
-
-![QR de Yape para apoyar a Kalen](frontend/public/support/yape-qr.png)
-
-Kalen no procesa pagos ni muestra números de teléfono para donaciones: Ko-fi y Yape se abren en su propia app o web.
+- Windows 10 u 11 x64 para el escritorio.
+- Android 8.0 o superior para el celular.
+- Ambos en la misma red local para sincronizar.
+- Node 22 o 24, Rust y Android Studio solo son necesarios para compilar.
 
 ## Compilar
 
@@ -112,6 +83,32 @@ cargo build --release
 node ..\build-launcher.mjs
 ```
 
+## Capturas
+
+![Inicio con períodos y eventos en Kalen](screenshots/01-inicio.png)
+
+![Horario semanal con tutor, teoría, práctica y nota en cada bloque](screenshots/02-horario.png)
+
+![Ajustes con la búsqueda de actualizaciones integrada](screenshots/03-ajustes-actualizacion.png)
+
+![Sección de apoyo en escritorio con Ko-fi, QR de Yape y Descargar QR](screenshots/04-apoyo-y-autoria.png)
+
+## Qué incluye
+
+- **Eventos, períodos y horario**: altas, ediciones, borrados, cuentas regresivas y bloques semanales con tutor, teoría, práctica, nota y hora.
+- **Tema y color**: modo claro u oscuro, paletas curadas, rueda cromática con brillo, código hexadecimal editable y colores personalizados que permanecen guardados.
+- **Sincronización LWW por LAN**: laptop como servidor y celular como cliente; pase de un uso, token persistente, tombstones y cola de cambios locales.
+- **Control de cambios entrantes**: guardar automáticamente, preguntar por notificaciones o desactivar la entrada sin dejar de enviar tus cambios. Desde Notificaciones puedes guardar o descartar cada solicitud; los descartes no reaparecen.
+- **Notificaciones del sistema**: avisos de cambios cuando Kalen no está visible, con permiso nativo en Android y notificaciones de escritorio en Windows.
+- **Segundo plano**: inicio automático opcional en la PC o el celular. En escritorio la app queda en la bandeja al cerrar; en Android usa un servicio en primer plano y un receptor de arranque.
+- **Actualizador de escritorio**: consulta GitHub Releases, descarga la actualización y pide reiniciar para instalarla.
+
+## Actualizaciones
+
+La aplicación de escritorio instalada incluye `electron-updater` y consulta las publicaciones de GitHub desde **Ajustes > Actualizaciones**. Primero avisa de la versión nueva; la descarga solo ocurre cuando pulsas **Descargar e instalar** y el reinicio se hace desde **Reiniciar y actualizar**. Al publicar una versión se suben el instalador, el portable, sus `.blockmap`, `latest.yml` y el APK.
+
+La versión portable y el APK no se reemplazan solos: descarga el archivo nuevo desde Releases. La primera versión con actualizador es 1.1.0.
+
 ## Estructura
 
 ```text
@@ -147,8 +144,16 @@ kalen/
 - El actualizador de escritorio cubre la versión instalada. El portable y el APK se actualizan manualmente.
 - Los datos no se comparten con terceros; las únicas salidas son los enlaces de apoyo que tú abras y la consulta de actualizaciones a GitHub.
 
+## Autoría
+
+Hecho por [eddydktslorp](https://github.com/eddydktslorp). La interfaz usa el sistema de diseño Studio con tokens propios en `frontend/src/styles/studio.css`.
+
 ## Licencia
 
 Distribuido bajo la [PolyForm Noncommercial License 1.0.0](LICENSE). El copyright © 2027 y el aviso requerido pertenecen a eddydktslorp. Se permite usar, copiar, modificar y redistribuir para fines no comerciales conservando la licencia y la atribución; el uso comercial no está permitido. No es una licencia de código abierto aprobada por la OSI.
 
 Las dependencias y recursos de terceros mantienen sus licencias propias.
+
+## Apoyo
+
+Este proyecto es libre y no comercial. Si te sirve, puedes apoyar su desarrollo en [Ko-fi](https://ko-fi.com/eddydktslorp) o con [Yape (QR)](https://raw.githubusercontent.com/eddydktslorp/SOLES/main/brand/apoyo_qr.png).
